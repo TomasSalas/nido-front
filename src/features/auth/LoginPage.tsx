@@ -40,6 +40,18 @@ const registerSchema = z
 type LoginValues = z.infer<typeof loginSchema>;
 type RegisterValues = z.infer<typeof registerSchema>;
 
+function FieldError({ id, message }: { id?: string; message?: string }) {
+  return (
+    <p
+      id={id}
+      aria-live="polite"
+      className="mt-1 min-h-4 text-xs font-medium text-crimson-700"
+    >
+      {message ?? ''}
+    </p>
+  );
+}
+
 export function LoginPage() {
   const [tab, setTab] = useState<'login' | 'register'>('login');
   const [showPassword, setShowPassword] = useState(false);
@@ -209,10 +221,10 @@ export function LoginPage() {
           {tab === 'login' ? (
             <form
               onSubmit={loginForm.handleSubmit(onLoginSubmit)}
-              className="mt-6 space-y-5"
+              className="mt-6 space-y-3"
               noValidate
             >
-              <div>
+              <div className="pb-1">
                 <h2 className="text-2xl font-semibold text-stone-ink">
                   Bienvenido de vuelta
                 </h2>
@@ -240,13 +252,9 @@ export function LoginPage() {
                   aria-describedby={loginForm.formState.errors.email ? 'login-email-err' : undefined}
                   {...loginForm.register('email')}
                   className="min-h-12 w-full rounded-xl border border-stone-border bg-stone-surface px-3.5 text-stone-ink placeholder:text-stone-muted/70"
-                  placeholder="tomas@nido.cl"
+                  placeholder="tu@correo.cl"
                 />
-                {loginForm.formState.errors.email ? (
-                  <p id="login-email-err" className="mt-1.5 text-xs font-medium text-crimson-700">
-                    {loginForm.formState.errors.email.message}
-                  </p>
-                ) : null}
+                <FieldError id="login-email-err" message={loginForm.formState.errors.email?.message} />
               </div>
 
               <div>
@@ -284,11 +292,10 @@ export function LoginPage() {
                     )}
                   </button>
                 </div>
-                {loginForm.formState.errors.password ? (
-                  <p id="login-password-err" className="mt-1.5 text-xs font-medium text-crimson-700">
-                    {loginForm.formState.errors.password.message}
-                  </p>
-                ) : null}
+                <FieldError
+                  id="login-password-err"
+                  message={loginForm.formState.errors.password?.message}
+                />
               </div>
 
               <button
@@ -302,10 +309,10 @@ export function LoginPage() {
           ) : (
             <form
               onSubmit={registerForm.handleSubmit(onRegisterSubmit)}
-              className="mt-6 space-y-4"
+              className="mt-6 space-y-2.5"
               noValidate
             >
-              <div>
+              <div className="pb-1">
                 <h2 className="text-2xl font-semibold text-stone-ink">
                   Crea tu espacio compartido
                 </h2>
@@ -331,11 +338,7 @@ export function LoginPage() {
                   className="min-h-12 w-full rounded-xl border border-stone-border bg-stone-surface px-3.5"
                   placeholder="Ej. Tomás"
                 />
-                {registerForm.formState.errors.name ? (
-                  <p className="mt-1 text-xs font-medium text-crimson-700">
-                    {registerForm.formState.errors.name.message}
-                  </p>
-                ) : null}
+                <FieldError message={registerForm.formState.errors.name?.message} />
               </div>
 
               <div>
@@ -358,11 +361,7 @@ export function LoginPage() {
                   className="min-h-12 w-full rounded-xl border border-stone-border bg-stone-surface px-3.5"
                   placeholder="tu@correo.cl"
                 />
-                {registerForm.formState.errors.email ? (
-                  <p className="mt-1 text-xs font-medium text-crimson-700">
-                    {registerForm.formState.errors.email.message}
-                  </p>
-                ) : null}
+                <FieldError message={registerForm.formState.errors.email?.message} />
               </div>
 
               <div>
@@ -382,14 +381,10 @@ export function LoginPage() {
                   className="min-h-12 w-full rounded-xl border border-stone-border bg-stone-surface px-3.5"
                   placeholder="Mínimo 6 caracteres"
                 />
-                {registerForm.formState.errors.password ? (
-                  <p className="mt-1 text-xs font-medium text-crimson-700">
-                    {registerForm.formState.errors.password.message}
-                  </p>
-                ) : null}
+                <FieldError message={registerForm.formState.errors.password?.message} />
               </div>
 
-              <fieldset className="space-y-2.5 pt-1">
+              <fieldset className="space-y-2.5 pb-1">
                 <legend className="text-sm font-semibold text-stone-ink">
                   ¿Cómo quieres comenzar?
                 </legend>
@@ -432,11 +427,7 @@ export function LoginPage() {
                     className="min-h-12 w-full rounded-xl border border-stone-border bg-stone-surface px-3.5"
                     placeholder="Ej. Casa Tomás y Javiera"
                   />
-                  {registerForm.formState.errors.householdName ? (
-                    <p className="mt-1 text-xs font-medium text-crimson-700">
-                      {registerForm.formState.errors.householdName.message}
-                    </p>
-                  ) : null}
+                  <FieldError message={registerForm.formState.errors.householdName?.message} />
                 </div>
               ) : (
                 <div>
@@ -458,11 +449,7 @@ export function LoginPage() {
                     className="min-h-12 w-full rounded-xl border border-stone-border bg-stone-surface px-3.5 uppercase tracking-widest"
                     placeholder="Ej. NIDO26"
                   />
-                  {registerForm.formState.errors.inviteCode ? (
-                    <p className="mt-1 text-xs font-medium text-crimson-700">
-                      {registerForm.formState.errors.inviteCode.message}
-                    </p>
-                  ) : null}
+                  <FieldError message={registerForm.formState.errors.inviteCode?.message} />
                 </div>
               )}
 
