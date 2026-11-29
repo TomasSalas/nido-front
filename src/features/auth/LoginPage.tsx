@@ -96,29 +96,35 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-stone-ground lg:grid lg:grid-cols-[1.05fr_1fr]">
-      {/* Left Deep Pine Brand & Product Preview Panel */}
-      <section className="flex flex-col justify-between bg-pine-900 px-6 py-8 text-pine-ink sm:px-10 lg:px-14 lg:py-12">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-terracotta-500 text-white shadow-sm">
-            <Home className="h-5 w-5" aria-hidden="true" />
+    <div className="flex min-h-dvh flex-col bg-stone-ground lg:grid lg:grid-cols-[1.05fr_1fr]">
+      {/* Brand Panel: compact Oxford Navy header on mobile, full editorial split on desktop */}
+      <section className="flex flex-col justify-between bg-pine-900 px-6 py-5 text-pine-ink sm:px-10 lg:px-14 lg:py-12">
+        <div className="flex items-center justify-between lg:justify-start lg:gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-stone-ground text-pine-900 shadow-xs lg:h-11 lg:w-11">
+              <Home className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <span className="block font-display text-xl font-bold tracking-tight text-white lg:text-2xl">
+                Nido
+              </span>
+              <span className="block text-xs text-pine-200 lg:hidden">
+                Cuentas claras en pareja
+              </span>
+            </div>
           </div>
-          <span className="font-display text-2xl font-bold tracking-tight text-white">
-            Nido
-          </span>
         </div>
 
-        <div className="my-10 max-w-lg lg:my-0">
-          <h1 className="font-display text-3xl font-semibold leading-tight text-white sm:text-4xl">
+        <div className="hidden max-w-lg lg:block">
+          <h1 className="font-display text-4xl font-semibold leading-tight text-white">
             Las cuentas del mes, claras para los dos.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-pine-150">
             Lleva el resumen mensual de tu hogar en pesos chilenos, sigue tus créditos en cuotas y
-            copia el mes anterior en un clic para avanzar automáticamente de cuota sin volver a
-            escribir todo.
+            copia el mes anterior en un clic para avanzar de cuota sin volver a escribir todo.
           </p>
 
-          {/* Realistic Product Mechanism Preview (labeled synthetic example) */}
+          {/* Realistic Product Mechanism Preview (desktop only) */}
           <div className="mt-8 rounded-2xl border border-white/12 bg-pine-950/60 p-5">
             <div className="flex items-center justify-between text-xs text-pine-300">
               <span>Ejemplo de traspaso mensual</span>
@@ -127,29 +133,29 @@ export function LoginPage() {
             <div className="mt-3 flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-semibold text-white">Crédito Banco Estado</p>
-                <p className="mt-0.5 text-xs text-pine-200">Créditos y cuotas · Vence día 10</p>
+                <p className="mt-0.5 text-xs text-pine-200">Créditos y cuotas</p>
               </div>
               <div className="text-right">
                 <p className="tabular-nums text-sm font-bold text-white">$185.000</p>
-                <p className="tabular-nums mt-0.5 inline-flex items-center gap-1 rounded-md bg-terracotta-500/20 px-2 py-0.5 text-xs font-semibold text-terracotta-200">
+                <p className="tabular-nums mt-0.5 inline-flex items-center gap-1 rounded-md bg-terracotta-500/25 px-2 py-0.5 text-xs font-semibold text-terracotta-200">
                   3/48 <ArrowRight className="h-3 w-3" aria-hidden="true" /> 4/48
                 </p>
               </div>
             </div>
             <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-              <div className="h-full w-1/12 rounded-full bg-terracotta-500" />
+              <div className="h-full w-1/12 rounded-full bg-terracotta-200" />
             </div>
           </div>
         </div>
 
-        <p className="text-xs text-pine-300">
+        <p className="hidden text-xs text-pine-300 lg:block">
           Un solo espacio compartido para ambos integrantes del hogar.
         </p>
       </section>
 
-      {/* Right Authentication Form Panel */}
-      <main className="flex items-center justify-center px-6 py-10 sm:px-10">
-        <div className="w-full max-w-md">
+      {/* Authentication Form Panel — immediately visible above the fold on mobile */}
+      <main className="flex flex-1 items-start justify-center px-5 py-7 sm:items-center sm:px-10 lg:py-10">
+        <div className="w-full max-w-md rounded-2xl border border-stone-border bg-stone-surface p-6 shadow-xs sm:p-8 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
           <div
             role="tablist"
             aria-label="Tipo de acceso"
