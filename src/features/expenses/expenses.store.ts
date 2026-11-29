@@ -1,0 +1,206 @@
+import { create } from 'zustand';
+import { apiRequest } from '../../shared/api/http';
+import type {
+  CopyPreviewResponse,
+  CopyPreviousResponse,
+  Expense,
+  ExpenseCategory,
+  MonthlySummary,
+  Period,
+} from '../../shared/types/domain';
+import { getCurrentPeriod, stepPeriod } from '../../shared/utils/format';
+
+export interface CreateExpensePayload {
+  name: string;
+  category: ExpenseCategory;
+  amountClp: number;
+  year: number;
+  month: number;
+  isInstallment: boolean;
+  currentInstallment?: number | null;
+  totalInstallments?: number | null;
+  isPaid: boolean;
+  dueDay?: number | null;
+  notes?: string | null;
+}
+
+export type UpdateExpensePayload = Partial<Omit<CreateExpensePayload, 'year' | 'month'>>;
+
+interface ListExpensesResponse {
+  period: Period;
+  expenses: Expense[];
+  summary: MonthlySummary;
+}
+
+const EMPTY_SUMMARY: MonthlySummary = {
+  householdIncomeClp: 0,
+  availableClp: 0,
+  totalClp: 0,
+  paidClp: 0,
+  pendingClp: 0,
+  totalCount: 0,
+  paidCount: 0,
+  pendingCount: 0,
+  installmentCount: 0,
+  installmentTotalClp: 0,
+  previousMonthCount: 0,
+  byCategory: [],
+};
+
+interface ExpensesState {
+  period: Period;
+  expenses: Expense[];
+  summary: MonthlySummary;
+  isLoading: boolean;
+  error: string | null;
+  setPeriod: (period: Period) => void;
+  navigateMonth: (delta: number) => void;
+  fetchPeriod: (period?: Period) => Promise<void>;
+  createExpense: (payload: CreateExpensePayload) => Promise<Expense>;
+  updateExpense: (id: string, payload: UpdateExpensePayload) => Promise<Expense>;
+  togglePaid: (expense: Expense) => Promise<void>;
+  deleteExpense: (id: string) => Promise<void>;
+  fetchCopyPreview: (period?: Period) => Promise<CopyPreviewResponse>;
+  copyFromPrevious: (sourceExpenseIds: string[], period?: Period) => Promise<CopyPreviousResponse>;
+  reset: () => void;
+}
+
+export const useExpensesStore = create<ExpensesState>((set, get) => ({
+  period: getCurrentPeriod(),
+  expenses: [],
+  summary: EMPTY_SUMMARY,
+  isLoading: false,
+  error: null,
+
+  setPeriod(period) {
+    set({ period });
+    void get().fetchPeriod(period);
+  },
+
+  navigateMonth(delta) {
+    const next = stepPeriod(get().period, delta);
+    set({ period: next });
+    void get().fetchPeriod(next);
+  },
+
+  async fetchPeriod(explicitPeriod) {
+    const period = explicitPeriod ?? get().period;
+    set({ isLoading: true, error: null });
+    try {
+      const data = await apiRequest<ListExpensesResponse>(
+        `/api/expenses?year=${period.year}&month=${period.month}`,
+      );
+      set({
+        period: data.period,
+        expenses: data.expenses,
+        summary: data.summary,
+        isLoading: false,
+      });
+    } catch (err) {
+      set({
+        isLoading: false,
+        error: err instanceof Error ? err.message : 'No pudimos cargar los gastos del mes.',
+      });
+    }
+  },
+
+  async createExpense(payload) {
+    const data = await apiRequest<{ expense: Expense }>('/api/expenses', {
+      method: 'POST',
+      body: payload,
+    });
+    await get().fetchPeriod({ year: payload.year, month: payload.month });
+    return data.expense;
+  },
+
+  async updateExpense(id, payload) {
+    const data = await apiRequest<{ expense: Expense }>(`/api/expenses/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    });
+    await get().fetchPeriod();
+    return data.expense;
+  },
+
+  async togglePaid(expense) {
+    const prevExpenses = get().expenses;
+    const prevSummary = get().summary;
+    const nextPaid = !expense.isPaid;
+
+    const nextExpenses = prevExpenses.map((item) =>
+      item.id === expense.id
+        ? { ...item, isPaid: nextPaid, paidAt: nextPaid ? new Date().toISOString() : null }
+        : item,
+    );
+
+    const delta = nextPaid ? expense.amountClp : -expense.amountClp;
+    const countDelta = nextPaid ? 1 : -1;
+
+    set({
+      expenses: nextExpenses,
+      summary: {
+        ...prevSummary,
+        paidClp: prevSummary.paidClp + delta,
+        pendingClp: prevSummary.pendingClp - delta,
+        paidCount: prevSummary.paidCount + countDelta,
+        pendingCount: prevSummary.pendingCount - countDelta,
+      },
+    });
+
+    try {
+      const data = await apiRequest<{ expense: Expense }>(`/api/expenses/${expense.id}`, {
+        method: 'PATCH',
+        body: { isPaid: nextPaid },
+      });
+      set((state) => ({
+        expenses: state.expenses.map((item) =>
+          item.id === expense.id ? data.expense : item,
+        ),
+      }));
+    } catch (err) {
+      set({
+        expenses: prevExpenses,
+        summary: prevSummary,
+        error: err instanceof Error ? err.message : 'No pudimos actualizar el estado del gasto.',
+      });
+    }
+  },
+
+  async deleteExpense(id) {
+    await apiRequest<void>(`/api/expenses/${id}`, {
+      method: 'DELETE',
+    });
+    await get().fetchPeriod();
+  },
+
+  async fetchCopyPreview(explicitPeriod) {
+    const period = explicitPeriod ?? get().period;
+    return apiRequest<CopyPreviewResponse>(
+      `/api/expenses/copy-preview?year=${period.year}&month=${period.month}`,
+    );
+  },
+
+  async copyFromPrevious(sourceExpenseIds, explicitPeriod) {
+    const period = explicitPeriod ?? get().period;
+    const result = await apiRequest<CopyPreviousResponse>('/api/expenses/copy-previous', {
+      method: 'POST',
+      body: {
+        year: period.year,
+        month: period.month,
+        sourceExpenseIds,
+      },
+    });
+    await get().fetchPeriod(period);
+    return result;
+  },
+
+  reset() {
+    set({
+      period: getCurrentPeriod(),
+      expenses: [],
+      summary: EMPTY_SUMMARY,
+      isLoading: false,
+      error: null,
+    });
+  },
+}));
