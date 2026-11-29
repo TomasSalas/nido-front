@@ -97,25 +97,18 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-stone-ground lg:grid lg:grid-cols-[1.05fr_1fr]">
-      {/* Brand Panel: compact Oxford Navy header on mobile, full editorial split on desktop */}
-      <section className="flex flex-col justify-between bg-pine-900 px-6 py-5 text-pine-ink sm:px-10 lg:px-14 lg:py-12">
-        <div className="flex items-center justify-between lg:justify-start lg:gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-stone-ground text-pine-900 shadow-xs lg:h-11 lg:w-11">
-              <Home className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <span className="block font-display text-xl font-bold tracking-tight text-white lg:text-2xl">
-                Nido
-              </span>
-              <span className="block text-xs text-pine-200 lg:hidden">
-                Cuentas claras en pareja
-              </span>
-            </div>
+      {/* Brand Panel: desktop editorial split only */}
+      <section className="hidden bg-pine-900 px-14 py-12 text-pine-ink lg:flex lg:flex-col lg:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-stone-ground text-pine-900 shadow-xs">
+            <Home className="h-5 w-5" aria-hidden="true" />
           </div>
+          <span className="font-display text-2xl font-bold tracking-tight text-white">
+            Nido
+          </span>
         </div>
 
-        <div className="hidden max-w-lg lg:block">
+        <div className="max-w-lg">
           <h1 className="font-display text-4xl font-semibold leading-tight text-white">
             Las cuentas del mes, claras para los dos.
           </h1>
@@ -148,13 +141,22 @@ export function LoginPage() {
           </div>
         </div>
 
-        <p className="hidden text-xs text-pine-300 lg:block">
+        <p className="text-xs text-pine-300">
           Un solo espacio compartido para ambos integrantes del hogar.
         </p>
       </section>
 
-      {/* Authentication Form Panel — immediately visible above the fold on mobile */}
-      <main className="flex flex-1 items-start justify-center px-5 py-7 sm:items-center sm:px-10 lg:py-10">
+      {/* Authentication Form Panel — centered cleanly on mobile without top bar */}
+      <main className="flex flex-1 flex-col items-center justify-center px-5 py-10 sm:px-10">
+        <div className="mb-6 flex items-center gap-2.5 lg:hidden">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-pine-900 text-stone-ground shadow-xs">
+            <Home className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <span className="font-display text-2xl font-bold tracking-tight text-pine-900">
+            Nido
+          </span>
+        </div>
+
         <div className="w-full max-w-md rounded-2xl border border-stone-border bg-stone-surface p-6 shadow-xs sm:p-8 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
           <div
             role="tablist"
