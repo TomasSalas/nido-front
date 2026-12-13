@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { ModalDialog } from '../../shared/components/ModalDialog';
 import type { Expense } from '../../shared/types/domain';
+import { Alert } from '../../shared/ui/Alert';
+import { Button } from '../../shared/ui/Button';
+import { getErrorMessage } from '../../shared/utils/errors';
+import { getInstallment } from '../../shared/utils/expense';
 import { formatClp } from '../../shared/utils/format';
 import { useExpensesStore } from './expenses.store';
 
@@ -12,55 +16,56 @@ interface DeleteExpenseDialogProps {
 export function DeleteExpenseDialog({ expense, onClose }: DeleteExpenseDialogProps) {
   const deleteExpense = useExpensesStore((s) => s.deleteExpense);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function handleClose() {
+    setError(null);
+    onClose();
+  }
 
   async function handleConfirm() {
     if (!expense) return;
     setIsDeleting(true);
+    setError(null);
     try {
       await deleteExpense(expense.id);
-      onClose();
+      handleClose();
+    } catch (err) {
+      setError(getErrorMessage(err, 'No pudimos eliminar el gasto.'));
     } finally {
       setIsDeleting(false);
     }
   }
 
+  const installment = expense ? getInstallment(expense) : null;
+
   return (
     <ModalDialog
       open={Boolean(expense)}
-      onClose={onClose}
+      onClose={handleClose}
       lightDismiss
       title="Eliminar gasto"
       description="Esta acción quita el gasto únicamente del mes seleccionado."
     >
       {expense ? (
-        <div>
-          <div className="rounded-xl border border-stone-border bg-stone-ground p-4">
+        <div className="space-y-5">
+          {error ? <Alert tone="error">{error}</Alert> : null}
+
+          <div className="rounded-lg border border-stone-border bg-stone-ground p-4">
             <p className="text-sm font-semibold text-stone-ink">{expense.name}</p>
             <p className="tabular-nums mt-1 text-sm text-stone-muted">
               {formatClp(expense.amountClp)}
-              {expense.isInstallment && expense.currentInstallment && expense.totalInstallments
-                ? ` · Cuota ${expense.currentInstallment}/${expense.totalInstallments}`
-                : ''}
+              {installment ? `, cuota ${installment.current} de ${installment.total}` : ''}
             </p>
           </div>
 
-          <div className="mt-5 flex items-center justify-end gap-3">
-            <button
-              type="button"
-              autoFocus
-              onClick={onClose}
-              className="min-h-11 rounded-xl border border-stone-border bg-stone-surface px-4 text-sm font-semibold text-stone-ink hover:bg-stone-subtle"
-            >
+          <div className="flex items-center justify-end gap-3">
+            <Button variant="secondary" autoFocus onClick={handleClose}>
               Cancelar
-            </button>
-            <button
-              type="button"
-              disabled={isDeleting}
-              onClick={handleConfirm}
-              className="min-h-11 rounded-xl bg-crimson-700 px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
+            </Button>
+            <Button variant="danger" disabled={isDeleting} onClick={() => void handleConfirm()}>
               {isDeleting ? 'Eliminando...' : 'Sí, eliminar'}
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}

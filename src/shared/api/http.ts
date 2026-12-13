@@ -97,6 +97,10 @@ function refreshAccessTokenSingleFlight(): Promise<string | null> {
   return inflightRefresh;
 }
 
+interface ApiErrorBody {
+  error?: { code?: string; message?: string };
+}
+
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -144,13 +148,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     return undefined as T;
   }
 
-  const data = (await response.json().catch(() => null)) as
-    | { error?: { code?: string; message?: string } }
-    | T
-    | null;
+  const data: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const errorObj = (data as { error?: { code?: string; message?: string } } | null)?.error;
+    const errorObj = (data as ApiErrorBody | null)?.error;
     throw new ApiError(
       response.status,
       errorObj?.code ?? 'REQUEST_FAILED',

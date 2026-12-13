@@ -98,13 +98,13 @@ export function ModalDialog({
       aria-describedby={description ? descId : undefined}
       {...closedByProps}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-stone-subtle px-6 py-4">
+      <div className="flex items-start justify-between gap-4 border-b border-stone-subtle px-6 pb-4 pt-5">
         <div>
-          <h1 id={titleId} className="text-lg font-semibold text-stone-ink">
+          <h1 id={titleId} className="text-xl font-semibold text-stone-ink">
             {title}
           </h1>
           {description ? (
-            <p id={descId} className="mt-1 text-sm text-stone-muted">
+            <p id={descId} className="mt-1 text-sm leading-relaxed text-stone-muted">
               {description}
             </p>
           ) : null}
@@ -113,7 +113,7 @@ export function ModalDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Cerrar ventana"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-muted transition-colors hover:bg-stone-subtle hover:text-stone-ink"
+          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-muted transition-colors hover:bg-stone-subtle hover:text-stone-ink"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

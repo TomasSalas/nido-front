@@ -1,39 +1,58 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* One family; hierarchy comes from weight and size, not from a second face. */
+  --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
 
-  /* Azul Tinta & Papel Crema palette */
-  --color-pine-950: #0b192c;
-  --color-pine-900: #13294b;
-  --color-pine-800: #1d3b66;
-  --color-pine-700: #295085;
-  --color-pine-300: #93abc7;
-  --color-pine-200: #b5c7dc;
-  --color-pine-150: #cfdceb;
-  --color-pine-100: #e4ecf6;
-  --color-pine-50: #f0f4fa;
-  --color-pine-ink: #f5f8fc;
+  /* "Libreta de cuotas": cool notebook paper + green-black ink */
+  --color-pine-950: #0e1611;
+  --color-pine-900: #16211b;
+  --color-pine-800: #26332b;
+  --color-pine-700: #3a4a40;
+  --color-pine-300: #9aa79e;
+  --color-pine-200: #bac4bc;
+  --color-pine-150: #cdd5cf;
+  --color-pine-100: #e3e8e3;
+  --color-pine-50: #edf1ec;
+  --color-pine-ink: #f4f7f4;
 
-  --color-stone-ground: #f6f4ef;
+  --color-stone-ground: #f2f4ef;
   --color-stone-surface: #ffffff;
-  --color-stone-subtle: #eeebe3;
-  --color-stone-border: #ddd7cb;
-  --color-stone-muted: #5c584f;
-  --color-stone-ink: #1a211e;
+  --color-stone-subtle: #e6eae3;
+  --color-stone-border: #d3d9cf;
+  --color-stone-muted: #56615a;
+  --color-stone-ink: #16211b;
 
-  --color-terracotta-600: #1e40af;
-  --color-terracotta-500: #1d4ed8;
-  --color-terracotta-200: #93c5fd;
-  --color-terracotta-100: #dbeafe;
+  /* Ciruela: links, focus, selection */
+  --color-accent-600: #6a2446;
+  --color-accent-500: #7b2d52;
+  --color-accent-200: #d9a9bf;
+  --color-accent-100: #f3e3eb;
 
-  --color-moss-700: #1e6b47;
-  --color-moss-100: #e2f4ea;
-  --color-amber-700: #9a5b13;
-  --color-amber-100: #fdf1dc;
-  --color-crimson-700: #a62b2b;
-  --color-crimson-100: #fbe7e7;
+  /* Eucalipto = paid, mostaza = pending */
+  --color-moss-700: #2e6b52;
+  --color-moss-500: #3f8a6a;
+  --color-moss-100: #dcebe1;
+  --color-amber-700: #8a5a00;
+  --color-amber-500: #e0a82e;
+  --color-amber-100: #f8ecca;
+  --color-crimson-700: #b42323;
+  --color-crimson-100: #fbe5e3;
+
+  --shadow-card: 0 1px 0 rgb(22 33 27 / 0.06);
+  --shadow-raised: 0 18px 40px -18px rgb(22 33 27 / 0.35);
+
+  --animate-grow-x: grow-x 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
 }
 
 @layer base {
@@ -50,11 +69,12 @@
   h3 {
     font-family: var(--font-display);
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
   }
 
   ::selection {
-    background-color: var(--color-terracotta-100);
+    background-color: var(--color-accent-100);
     color: var(--color-pine-950);
   }
 
@@ -63,36 +83,114 @@
   textarea {
     font: inherit;
     font-size: max(1rem, 1em);
-    caret-color: var(--color-terracotta-500);
+    caret-color: var(--color-accent-500);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-terracotta-500);
+    outline: 2px solid var(--color-accent-500);
     outline-offset: 2px;
   }
 
-  /* Custom subtle scrollbar matching Bosque & Papel Piedra */
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--color-stone-border) transparent;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
 }
 
+@layer components {
+  /* Shared text input / select / textarea look */
+  .nido-input {
+    min-height: 3rem;
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-stone-border);
+    background-color: var(--color-stone-surface);
+    padding-inline: 0.875rem;
+    color: var(--color-stone-ink);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .nido-input::placeholder {
+    color: color-mix(in srgb, var(--color-stone-muted) 65%, transparent);
+  }
+
+  .nido-input:hover {
+    border-color: var(--color-pine-300);
+  }
+
+  .nido-input:focus-visible {
+    outline: none;
+    border-color: var(--color-accent-500);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-500) 18%, transparent);
+  }
+
+  .nido-input[aria-invalid="true"] {
+    border-color: var(--color-crimson-700);
+  }
+
+  .nido-input[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-crimson-700) 16%, transparent);
+  }
+
+  textarea.nido-input {
+    padding-block: 0.625rem;
+  }
+
+  select.nido-input {
+    padding-inline-end: 2.25rem;
+  }
+
+  /* A sheet of paper laid on the notebook: white, a hairline, no floating shadow */
+  .nido-card {
+    border-radius: 0.875rem;
+    border: 1px solid var(--color-stone-border);
+    background-color: var(--color-stone-surface);
+  }
+}
+
+/* Schibsted's tabular figures give "." a full digit width ("$1 . 089"), so CLP
+   amounts use proportional lining figures instead. */
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums proportional-nums;
 }
 
-/* Modern Web Guidance: Native modal <dialog> scroll containment & display scoping */
+/* Native modal <dialog> */
 dialog.nido-dialog {
   margin: auto;
   padding: 0;
   border: 1px solid var(--color-stone-border);
-  border-radius: 1rem;
+  border-radius: 0.875rem;
   background-color: var(--color-stone-surface);
   color: var(--color-stone-ink);
-  box-shadow: 0 24px 48px -12px rgba(11, 25, 44, 0.28);
+  box-shadow: var(--shadow-raised);
   width: min(calc(100vw - 2rem), 34rem);
   max-height: min(88dvh, 46rem);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+@starting-style {
+  dialog.nido-dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
 }
 
 dialog.nido-dialog[open] {
@@ -105,13 +203,12 @@ dialog.nido-dialog:modal {
 }
 
 dialog.nido-dialog::backdrop {
-  background-color: rgba(11, 25, 44, 0.5);
-  backdrop-filter: blur(2px);
+  background-color: rgb(14 22 17 / 0.45);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Modern Web Guidance: Responsive & sortable table */
+/* Responsive & sortable table */
 .nido-table-wrapper {
   overflow: auto;
   max-inline-size: 100%;
@@ -122,12 +219,6 @@ dialog.nido-dialog::backdrop {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  --label-status: "Estado";
-  --label-category: "Categoría";
-  --label-installment: "Cuota";
-  --label-due: "Vence";
-  --label-amount: "Monto";
-  --label-actions: "Acciones";
 }
 
 .nido-table thead {
@@ -157,7 +248,9 @@ dialog.nido-dialog::backdrop {
   letter-spacing: inherit;
   color: inherit;
   cursor: pointer;
-  transition: color 150ms ease, background-color 150ms ease;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
 }
 
 .nido-table thead th:first-child > button {
@@ -173,25 +266,26 @@ dialog.nido-dialog::backdrop {
   color: var(--color-pine-900);
 }
 
-/* Drive sort icon appearance from th[aria-sort] in CSS */
+/* Sort icon appearance is driven by th[aria-sort] */
 .nido-sort-icon {
   opacity: 0.38;
-  transition: transform 150ms ease, opacity 150ms ease, color 150ms ease;
+  transition:
+    transform 150ms ease,
+    opacity 150ms ease,
+    color 150ms ease;
 }
 
 .nido-table thead th > button:hover .nido-sort-icon {
   opacity: 0.75;
 }
 
-.nido-table thead th[aria-sort="ascending"] .nido-sort-icon {
+.nido-table thead th[aria-sort="ascending"] .nido-sort-icon,
+.nido-table thead th[aria-sort="descending"] .nido-sort-icon {
   opacity: 1;
-  color: var(--color-terracotta-600);
-  transform: rotate(0deg);
+  color: var(--color-accent-600);
 }
 
 .nido-table thead th[aria-sort="descending"] .nido-sort-icon {
-  opacity: 1;
-  color: var(--color-terracotta-600);
   transform: rotate(180deg);
 }
 
@@ -218,10 +312,9 @@ dialog.nido-dialog::backdrop {
   .nido-table tbody tr {
     margin-block-end: 0.75rem;
     border: 1px solid var(--color-stone-border);
-    border-radius: 0.875rem;
+    border-radius: 0.75rem;
     background: var(--color-stone-surface);
     padding: 0.875rem 1rem;
-    box-shadow: 0 1px 2px rgba(13, 34, 28, 0.05);
   }
 
   .nido-table tbody tr:last-child {
@@ -244,43 +337,9 @@ dialog.nido-dialog::backdrop {
     text-align: right;
   }
 
-  .nido-table tbody td[data-label="status"]::before {
-    content: var(--label-status);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-stone-muted);
-  }
-
-  .nido-table tbody td[data-label="category"]::before {
-    content: var(--label-category);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-stone-muted);
-  }
-
-  .nido-table tbody td[data-label="installment"]::before {
-    content: var(--label-installment);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-stone-muted);
-  }
-
-  .nido-table tbody td[data-label="due"]::before {
-    content: var(--label-due);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-stone-muted);
-  }
-
-  .nido-table tbody td[data-label="amount"]::before {
-    content: var(--label-amount);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-stone-muted);
-  }
-
-  .nido-table tbody td[data-label="actions"]::before {
-    content: var(--label-actions);
+  /* Cell labels come from data-label so markup stays the single source of truth */
+  .nido-table tbody td[data-label]::before {
+    content: attr(data-label);
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--color-stone-muted);

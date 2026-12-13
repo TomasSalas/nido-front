@@ -2,7 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Copy } from 'lucide-react';
 import { ModalDialog } from '../../shared/components/ModalDialog';
 import type { CopyPreviewResponse, Period } from '../../shared/types/domain';
-import { CATEGORY_META, formatClp, formatPeriodLabel } from '../../shared/utils/format';
+import { Alert } from '../../shared/ui/Alert';
+import { Badge, CategoryBadge } from '../../shared/ui/Badge';
+import { Button } from '../../shared/ui/Button';
+import { SkeletonRows } from '../../shared/ui/Skeleton';
+import { cn } from '../../shared/utils/cn';
+import { getErrorMessage } from '../../shared/utils/errors';
+import { pluralize } from '../../shared/utils/expense';
+import { formatClp, formatPeriodLabel } from '../../shared/utils/format';
 import { useExpensesStore } from './expenses.store';
 
 interface CopyPreviousMonthModalProps {
@@ -18,7 +25,8 @@ export function CopyPreviousMonthModal({
   onClose,
   onSuccess,
 }: CopyPreviousMonthModalProps) {
-  const { fetchCopyPreview, copyFromPrevious } = useExpensesStore();
+  const fetchCopyPreview = useExpensesStore((s) => s.fetchCopyPreview);
+  const copyFromPrevious = useExpensesStore((s) => s.copyFromPrevious);
   const [preview, setPreview] = useState<CopyPreviewResponse | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(false);
@@ -45,7 +53,7 @@ export function CopyPreviousMonthModal({
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : 'No pudimos cargar el mes anterior.');
+        setError(getErrorMessage(err, 'No pudimos cargar el mes anterior.'));
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -84,7 +92,7 @@ export function CopyPreviousMonthModal({
       onSuccess?.(result.copiedCount);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No pudimos copiar los gastos.');
+      setError(getErrorMessage(err, 'No pudimos copiar los gastos.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -101,20 +109,13 @@ export function CopyPreviousMonthModal({
       description={`Selecciona qué gastos traer a ${targetLabel}. Las cuotas activas avanzan automáticamente y las terminadas se excluyen.`}
     >
       {error ? (
-        <div
-          role="alert"
-          className="mb-4 rounded-xl border border-crimson-700/25 bg-crimson-100 px-3.5 py-2.5 text-sm font-medium text-crimson-700"
-        >
+        <Alert tone="error" className="mb-4">
           {error}
-        </div>
+        </Alert>
       ) : null}
 
       {isLoading ? (
-        <div className="space-y-2.5 py-6">
-          <div className="h-14 animate-pulse rounded-xl bg-stone-subtle" />
-          <div className="h-14 animate-pulse rounded-xl bg-stone-subtle" />
-          <div className="h-14 animate-pulse rounded-xl bg-stone-subtle" />
-        </div>
+        <SkeletonRows className="py-6" rowClassName="h-14" />
       ) : !preview || preview.items.length === 0 ? (
         <div className="py-8 text-center">
           <p className="text-sm font-semibold text-stone-ink">
@@ -132,18 +133,18 @@ export function CopyPreviousMonthModal({
                 item;
               const disabled = isFinished || alreadyCopied;
               const checked = selectedIds.has(sourceExpense.id);
-              const catMeta = CATEGORY_META[sourceExpense.category];
 
               return (
                 <li key={sourceExpense.id}>
                   <label
-                    className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors ${
+                    className={cn(
+                      'flex items-start gap-3 rounded-lg border px-3.5 py-3 transition-colors',
                       disabled
                         ? 'cursor-not-allowed border-stone-subtle bg-stone-ground/60 opacity-75'
                         : checked
                           ? 'cursor-pointer border-pine-900/35 bg-pine-50/70'
-                          : 'cursor-pointer border-stone-border bg-stone-surface hover:bg-stone-ground/50'
-                    }`}
+                          : 'cursor-pointer border-stone-border bg-stone-surface hover:bg-stone-ground/50',
+                    )}
                   >
                     <input
                       type="checkbox"
@@ -163,37 +164,27 @@ export function CopyPreviousMonthModal({
                       </div>
 
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                        <span
-                          className="rounded-md px-2 py-0.5 font-medium"
-                          style={{
-                            backgroundColor: catMeta.badgeBg,
-                            color: catMeta.badgeText,
-                          }}
-                        >
-                          {catMeta.label}
-                        </span>
+                        <CategoryBadge category={sourceExpense.category} />
 
                         {sourceExpense.isInstallment &&
                         sourceExpense.currentInstallment &&
                         totalInstallments ? (
                           isFinished ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-moss-100 px-2 py-0.5 font-semibold text-moss-700">
+                            <Badge tone="success">
                               <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                              Cuota {sourceExpense.currentInstallment}/{totalInstallments} · Finalizada
-                            </span>
+                              Última cuota pagada ({sourceExpense.currentInstallment} de {totalInstallments})
+                            </Badge>
                           ) : (
-                            <span className="tabular-nums inline-flex items-center gap-1 rounded-md bg-terracotta-100 px-2 py-0.5 font-semibold text-terracotta-600">
+                            <Badge tone="accent">
                               {sourceExpense.currentInstallment}/{totalInstallments}
                               <ArrowRight className="h-3 w-3" aria-hidden="true" />
                               {nextInstallment}/{totalInstallments}
-                            </span>
+                            </Badge>
                           )
                         ) : null}
 
                         {alreadyCopied ? (
-                          <span className="rounded-md bg-stone-subtle px-2 py-0.5 font-semibold text-stone-muted">
-                            Ya copiado en este mes
-                          </span>
+                          <Badge>Ya copiado en este mes</Badge>
                         ) : null}
                       </div>
                     </div>
@@ -211,22 +202,17 @@ export function CopyPreviousMonthModal({
               </span>
             </div>
             <div className="flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={onClose}
-                className="min-h-11 rounded-xl border border-stone-border bg-stone-surface px-4 text-sm font-semibold text-stone-ink hover:bg-stone-subtle"
-              >
+              <Button variant="secondary" onClick={onClose}>
                 Cancelar
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
                 disabled={selectedIds.size === 0 || isSubmitting}
-                onClick={handleConfirm}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-pine-900 px-5 text-sm font-semibold text-white transition-colors hover:bg-pine-800 disabled:opacity-50"
+                onClick={() => void handleConfirm()}
+                className="px-5"
               >
                 <Copy className="h-4 w-4" aria-hidden="true" />
-                {isSubmitting ? 'Copiando...' : `Copiar ${selectedIds.size} gastos`}
-              </button>
+                {isSubmitting ? 'Copiando...' : `Copiar ${pluralize(selectedIds.size, 'gasto')}`}
+              </Button>
             </div>
           </div>
         </>

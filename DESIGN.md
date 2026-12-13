@@ -1,17 +1,41 @@
-# Design System — Nido (Azul Tinta & Papel Crema)
+# Design System — Nido ("Libreta de cuotas")
 
-## Visual World
-- **Mode:** Operate (code-led, `seed:283f56d080445edc`)
-- **Physical Scene:** A couple sitting together in the evening at home reviewing their monthly bills with calm, ledger-grade clarity.
-- **Shell:** Fixed Oxford navy navigation rail (`#13294B`) with warm cream active state (`#F6F4EF`) on desktop (clean top bar + bottom tabs on mobile) paired with a warm stone/cream canvas (`#F6F4EF`) and crisp white work surfaces (`#FFFFFF`).
-- **Primary Accent:** Terracotta (`#C8643C` / `#B2522D`) for primary actions, focus rings, and active installment indicators.
-- **State Colors:** Moss green (`#1E6B47`) for paid/completed, warm amber (`#9A5B13`) for pending, crimson (`#A62B2B`) for destructive actions and validation errors.
+## Visual world
+A couple's shared bill notebook: cool notebook paper, green-black ink, and a tally of
+cuotas for every debt. Calm, legible, no decoration that does not carry information.
+
+## Palette
+| Role | Token | Hex |
+| --- | --- | --- |
+| Paper (page ground) | `stone-ground` | `#F2F4EF` |
+| Sheet (lists, dialogs) | `stone-surface` | `#FFFFFF` |
+| Ink (text, primary buttons, active nav) | `pine-900` / `stone-ink` | `#16211B` |
+| Paid / positive (eucalipto) | `moss-700` | `#2E6B52` |
+| Pending (mostaza) | `amber-500` fill, `amber-700` text | `#E0A82E` / `#8A5A00` |
+| Links, focus, brand egg (ciruela) | `accent-500` | `#7B2D52` |
+| Destructive | `crimson-700` | `#B42323` |
 
 ## Typography
-- **Display & Headings:** `Bricolage Grotesque` (weights 500–700, `-0.02em` tracking, `text-wrap: balance`).
-- **Body & UI:** `Manrope` (weights 400–700) with `font-variant-numeric: tabular-nums` on every CLP figure, installment ratio (`3/48`), and date.
+- One family: **Schibsted Grotesk** (400–900). Hierarchy comes from weight and size.
+- The month is the page title (`Diciembre` 800 + `2026` 400 muted).
+- Money uses proportional lining figures (`.tabular-nums` is redefined in `index.css`):
+  Schibsted's tabular figures give the CLP thousands separator a full digit width.
 
-## Signature Move
-- **Installment Timeline & Finish Month:** Every installment debt displays its ratio (`3/48`), a compact progress bar, and its automatically computed estimated completion month (e.g., `Termina ago 2030`).
-- **Monthly Payment Track:** The current month summary opens with a continuous Paid vs. Pending proportion bar anchored to exact CLP totals.
-- **Rollover Preview:** Copying the previous month previews every item with explicit `3/48 → 4/48` progression badges and automatic exclusion of finished debts (`12/12 · Finalizada`).
+## Signature
+- **Cuota tally:** every installment debt shows a fixed row of 20 ticks filled in
+  proportion to progress, with the exact `3 de 48` and the finish month in text.
+  The same component is used everywhere (dashboard, ledger, login sample).
+- **Monthly statement:** the dashboard opens with "Quedan libres $X de $Y que entran
+  este mes" and one allocation bar (paid / to pay / free).
+
+## Layout & structure
+- Top bar on paper (wordmark, text tabs with an ink underline); bottom tabs on mobile.
+- Left-aligned content, `max-w-6xl`.
+- Radius by hierarchy: sheets `0.875rem`, inner boxes and inputs `0.5rem`, buttons and chips fully round.
+- No floating card shadows; sheets are separated from paper by a hairline. Only dialogs lift.
+- One orchestrated motion: the allocation bar grows on load. Everything else responds to user action only.
+
+## Components (`src/shared/ui`)
+`Button`, `Alert`, `Field` + `invalidProps`, `MoneyInput`, `Badge` / `CategoryBadge` / `YouBadge`,
+`EmptyState`, `SkeletonRows`, `Pagination`, `PageHeader`, `Wordmark`.
+Inputs use `.nido-input`; sheets use `.nido-card`.

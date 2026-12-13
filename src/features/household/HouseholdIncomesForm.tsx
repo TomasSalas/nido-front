@@ -1,13 +1,28 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Wallet } from 'lucide-react';
 import type { User } from '../../shared/types/domain';
+import { Alert } from '../../shared/ui/Alert';
+import { YouBadge } from '../../shared/ui/Badge';
+import { Button } from '../../shared/ui/Button';
+import { MoneyInput } from '../../shared/ui/MoneyInput';
+import { getErrorMessage } from '../../shared/utils/errors';
 import { formatClp, formatClpInput, parseClpInput } from '../../shared/utils/format';
+
+type IncomeUpdate = { userId: string; monthlyIncomeClp: number };
+
+function toInputValues(members: User[]): Record<string, string> {
+  return Object.fromEntries(
+    members.map((member) => [
+      member.id,
+      member.monthlyIncomeClp > 0 ? formatClpInput(member.monthlyIncomeClp) : '',
+    ]),
+  );
+}
 
 interface HouseholdIncomesFormProps {
   members: User[];
   currentUserId?: string;
   submitLabel: string;
-  onSave: (incomes: Array<{ userId: string; monthlyIncomeClp: number }>) => Promise<void>;
+  onSave: (incomes: IncomeUpdate[]) => Promise<void>;
   onSaved?: () => void;
 }
 
@@ -24,11 +39,7 @@ export function HouseholdIncomesForm({
   const [savedNotice, setSavedNotice] = useState(false);
 
   useEffect(() => {
-    const initial: Record<string, string> = {};
-    for (const member of members) {
-      initial[member.id] = member.monthlyIncomeClp > 0 ? formatClpInput(member.monthlyIncomeClp) : '';
-    }
-    setValues(initial);
+    setValues(toInputValues(members));
   }, [members]);
 
   const totalIncomeClp = useMemo(() => {
@@ -50,7 +61,7 @@ export function HouseholdIncomesForm({
       setSavedNotice(true);
       onSaved?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No pudimos guardar los sueldos.');
+      setError(getErrorMessage(err, 'No pudimos guardar los sueldos.'));
     } finally {
       setIsSaving(false);
     }
@@ -58,22 +69,11 @@ export function HouseholdIncomesForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-      {error ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-crimson-700/25 bg-crimson-100 px-4 py-3 text-sm font-medium text-crimson-700"
-        >
-          {error}
-        </div>
-      ) : null}
-
+      {error ? <Alert tone="error">{error}</Alert> : null}
       {savedNotice ? (
-        <div
-          role="status"
-          className="rounded-xl border border-moss-700/25 bg-moss-100 px-4 py-3 text-sm font-medium text-moss-700"
-        >
+        <Alert tone="success" onDismiss={() => setSavedNotice(false)}>
           Sueldos mensuales guardados correctamente.
-        </div>
+        </Alert>
       ) : null}
 
       <div className="space-y-4">
@@ -84,76 +84,43 @@ export function HouseholdIncomesForm({
           return (
             <div
               key={member.id}
-              className="rounded-xl border border-stone-border bg-stone-ground/60 p-4"
+              className="rounded-lg border border-stone-border bg-stone-ground/60 p-4 transition-colors focus-within:border-pine-300 focus-within:bg-stone-surface"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <label htmlFor={inputId} className="text-sm font-semibold text-stone-ink">
                   {member.name}
-                  {member.id === currentUserId ? (
-                    <span className="ml-2 rounded-md bg-pine-100 px-2 py-0.5 text-[11px] font-semibold text-pine-900">
-                      Tú
-                    </span>
-                  ) : null}
+                  {member.id === currentUserId ? <YouBadge /> : null}
                 </label>
                 <span className="text-xs text-stone-muted">{member.email}</span>
               </div>
 
-              <div className="relative mt-2.5">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-stone-muted"
-                >
-                  $
-                </span>
-                <input
+              <div className="mt-2.5">
+                <MoneyInput
                   id={inputId}
-                  type="text"
-                  inputMode="numeric"
                   autoFocus={index === 0}
                   enterKeyHint={index === members.length - 1 ? 'done' : 'next'}
                   value={formatted}
                   onChange={(e) => {
-                    setValues((prev) => ({
-                      ...prev,
-                      [member.id]: formatClpInput(e.target.value),
-                    }));
+                    setValues((prev) => ({ ...prev, [member.id]: formatClpInput(e.target.value) }));
                     setSavedNotice(false);
                   }}
                   placeholder="1.500.000"
-                  className="tabular-nums min-h-12 w-full rounded-xl border border-stone-border bg-stone-surface pl-8 pr-14 font-semibold text-stone-ink"
                 />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-muted"
-                >
-                  CLP
-                </span>
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="flex flex-col gap-4 rounded-xl border border-pine-900/20 bg-pine-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pine-900 text-white">
-            <Wallet className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-stone-muted">Ingreso mensual total del hogar</p>
-            <p className="tabular-nums font-display text-2xl font-bold text-pine-900">
-              {formatClp(totalIncomeClp)}
-            </p>
-          </div>
+      <div className="flex flex-col gap-4 border-t border-stone-border pt-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm text-stone-muted">Entran al hogar cada mes</p>
+          <p className="tabular-nums text-4xl font-black tracking-[-0.04em]">{formatClp(totalIncomeClp)}</p>
         </div>
 
-        <button
-          type="submit"
-          disabled={isSaving}
-          className="min-h-12 rounded-xl bg-pine-900 px-6 text-sm font-semibold text-white transition-colors hover:bg-pine-800 disabled:opacity-60"
-        >
+        <Button type="submit" size="lg" disabled={isSaving}>
           {isSaving ? 'Guardando...' : submitLabel}
-        </button>
+        </Button>
       </div>
     </form>
   );

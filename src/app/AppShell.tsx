@@ -1,22 +1,29 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import {
-  Home,
-  LayoutDashboard,
-  LogOut,
-  ReceiptText,
-  Users,
-} from 'lucide-react';
+import { LayoutDashboard, LogOut, ReceiptText, Users } from 'lucide-react';
 import { useAuthStore } from '../features/auth/auth.store';
 import { useExpensesStore } from '../features/expenses/expenses.store';
+import { Wordmark } from '../shared/ui/BrandMark';
+import { cn } from '../shared/utils/cn';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Resumen', icon: LayoutDashboard, end: true },
-  { to: '/gastos', label: 'Gastos del mes', icon: ReceiptText, end: false },
+  { to: '/gastos', label: 'Gastos', icon: ReceiptText, end: false },
   { to: '/hogar', label: 'Mi Nido', icon: Users, end: false },
 ] as const;
 
+function getInitials(name: string | undefined): string {
+  return (name ?? 'N')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
 export function AppShell() {
-  const { user, household, logout } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
+  const household = useAuthStore((s) => s.household);
+  const logout = useAuthStore((s) => s.logout);
   const resetExpenses = useExpensesStore((s) => s.reset);
   const navigate = useNavigate();
 
@@ -26,108 +33,66 @@ export function AppShell() {
     navigate('/login', { replace: true });
   }
 
-  const initials = (user?.name ?? 'N')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
-
   return (
-    <div className="min-h-dvh bg-stone-ground text-stone-ink lg:grid lg:grid-cols-[16.5rem_1fr]">
-      {/* Desktop Oxford Navy Navigation Rail */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:border-r lg:border-white/8 lg:bg-pine-900 lg:px-5 lg:py-7 lg:text-pine-ink">
-        <div>
-          <div className="flex items-center gap-3 px-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-stone-ground text-pine-900 shadow-xs">
-              <Home className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <span className="block font-display text-lg font-bold tracking-tight text-white">
-                Nido
-              </span>
-              <span className="block truncate text-xs text-pine-200">
-                {household?.name ?? 'Hogar compartido'}
-              </span>
-            </div>
+    <div className="min-h-dvh bg-stone-ground text-stone-ink">
+      <header className="sticky top-0 z-20 border-b border-stone-border bg-stone-ground/92 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
+          <div className="flex items-center gap-10">
+            <NavLink to="/" aria-label="Ir al resumen">
+              <Wordmark />
+            </NavLink>
+            <nav aria-label="Navegación principal" className="hidden h-16 items-stretch gap-7 md:flex">
+              {NAV_ITEMS.map(({ to, label, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center border-b-[3px] pt-[3px] text-[15px] font-semibold transition-colors',
+                      isActive
+                        ? 'border-stone-ink text-stone-ink'
+                        : 'border-transparent text-stone-muted hover:text-stone-ink',
+                    )
+                  }
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
           </div>
 
-          <nav aria-label="Navegación principal" className="mt-9 space-y-1.5">
-            {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-stone-ground text-pine-900 font-semibold shadow-xs'
-                      : 'text-pine-150 hover:bg-pine-800/80 hover:text-white'
-                  }`
-                }
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{label}</span>
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-
-        <div className="space-y-3 border-t border-white/10 pt-5">
-          <div className="flex items-center gap-3 rounded-xl bg-pine-950/45 px-3 py-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine-800 text-xs font-bold text-stone-ground">
-              {initials}
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="text-sm font-semibold leading-tight">{user?.name}</p>
+              <p className="text-xs leading-tight text-stone-muted">{household?.name}</p>
             </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">{user?.name}</p>
-              <p className="truncate text-xs text-pine-200">{user?.email}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-medium text-pine-150 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>Cerrar sesión</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Mobile Top Bar */}
-      <header className="sticky top-0 z-20 flex items-center justify-between bg-pine-900 px-4 py-3 text-white lg:hidden">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-ground text-pine-900">
-            <Home className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <span className="block font-display text-base font-bold leading-tight">
-              Nido
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-pine-900 text-xs font-bold text-pine-ink"
+              aria-hidden="true"
+            >
+              {getInitials(user?.name)}
             </span>
-            <span className="block truncate text-[11px] text-pine-200">
-              {household?.name}
-            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-stone-muted transition-colors hover:bg-stone-subtle hover:text-stone-ink"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          aria-label="Cerrar sesión"
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-pine-100 hover:bg-white/10"
-        >
-          <LogOut className="h-4 w-4" aria-hidden="true" />
-        </button>
       </header>
 
-      {/* Main Content Area */}
-      <main className="mx-auto w-full max-w-6xl px-4 py-6 pb-24 sm:px-6 lg:px-10 lg:py-8 lg:pb-10">
+      <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-9 lg:pb-14">
         <Outlet />
       </main>
 
-      {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navegación móvil"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-stone-border bg-stone-surface/95 backdrop-blur-xs lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-stone-border bg-stone-ground/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
       >
         {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
           <NavLink
@@ -135,14 +100,13 @@ export function AppShell() {
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-1 py-2.5 text-xs font-semibold transition-colors ${
-                isActive
-                  ? 'text-terracotta-600'
-                  : 'text-stone-muted'
-              }`
+              cn(
+                'flex flex-col items-center justify-center gap-1 border-t-[3px] py-2.5 text-[11px] font-semibold',
+                isActive ? 'border-stone-ink text-stone-ink' : 'border-transparent text-stone-muted',
+              )
             }
           >
-            <Icon className="h-4 w-4" aria-hidden="true" />
+            <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
             <span>{label}</span>
           </NavLink>
         ))}

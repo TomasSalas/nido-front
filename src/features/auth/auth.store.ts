@@ -46,6 +46,32 @@ interface AuthState {
   logout: () => void;
 }
 
+type SessionState = Pick<AuthState, 'token' | 'user' | 'household' | 'members' | 'isHydrating'>;
+
+const SIGNED_OUT: SessionState = {
+  token: null,
+  user: null,
+  household: null,
+  members: [],
+  isHydrating: false,
+};
+
+function toSessionState(data: SessionResponse, token: string | null): SessionState {
+  return {
+    token,
+    user: data.user,
+    household: data.household,
+    members: data.members,
+    isHydrating: false,
+  };
+}
+
+async function authenticate(path: string, body: unknown): Promise<SessionState> {
+  const data = await apiRequest<AuthResponse>(path, { method: 'POST', body });
+  setAuthTokens(data.token, data.refreshToken);
+  return toSessionState(data, data.token);
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
   token: getAccessToken(),
   user: null,
@@ -54,33 +80,11 @@ export const useAuthStore = create<AuthState>((set) => ({
   isHydrating: Boolean(getAccessToken() || getRefreshToken()),
 
   async login(email, password) {
-    const data = await apiRequest<AuthResponse>('/api/auth/login', {
-      method: 'POST',
-      body: { email, password },
-    });
-    setAuthTokens(data.token, data.refreshToken);
-    set({
-      token: data.token,
-      user: data.user,
-      household: data.household,
-      members: data.members,
-      isHydrating: false,
-    });
+    set(await authenticate('/api/auth/login', { email, password }));
   },
 
   async register(payload) {
-    const data = await apiRequest<AuthResponse>('/api/auth/register', {
-      method: 'POST',
-      body: payload,
-    });
-    setAuthTokens(data.token, data.refreshToken);
-    set({
-      token: data.token,
-      user: data.user,
-      household: data.household,
-      members: data.members,
-      isHydrating: false,
-    });
+    set(await authenticate('/api/auth/register', payload));
   },
 
   async updateHouseholdIncomes(incomes) {
@@ -105,35 +109,17 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ isHydrating: true });
     try {
       const data = await apiRequest<SessionResponse>('/api/auth/me');
-      set({
-        token: getAccessToken(),
-        user: data.user,
-        household: data.household,
-        members: data.members,
-        isHydrating: false,
-      });
+      set(toSessionState(data, getAccessToken()));
     } catch {
       clearAuthTokens();
-      set({
-        token: null,
-        user: null,
-        household: null,
-        members: [],
-        isHydrating: false,
-      });
+      set(SIGNED_OUT);
     }
   },
 
   logout() {
     const refreshToken = getRefreshToken();
     clearAuthTokens();
-    set({
-      token: null,
-      user: null,
-      household: null,
-      members: [],
-      isHydrating: false,
-    });
+    set(SIGNED_OUT);
     if (refreshToken) {
       void apiRequest<void>('/api/auth/logout', {
         method: 'POST',
@@ -145,9 +131,5 @@ export const useAuthStore = create<AuthState>((set) => ({
 }));
 
 subscribeTokenChanges(({ token }) => {
-  useAuthStore.setState((state) =>
-    token === null
-      ? { token: null, user: null, household: null, members: [], isHydrating: false }
-      : { ...state, token },
-  );
+  useAuthStore.setState(token === null ? SIGNED_OUT : { token });
 });

@@ -1,35 +1,41 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Home } from 'lucide-react';
+import { Alert } from '../../shared/ui/Alert';
+import { Wordmark } from '../../shared/ui/BrandMark';
+import { getErrorMessage } from '../../shared/utils/errors';
 import { useAuthStore } from '../auth/auth.store';
 import { HouseholdIncomesForm } from './HouseholdIncomesForm';
 
 export function InitialSetupPage() {
-  const { household, members, user, updateHouseholdIncomes } = useAuthStore();
+  const household = useAuthStore((s) => s.household);
+  const members = useAuthStore((s) => s.members);
+  const user = useAuthStore((s) => s.user);
+  const updateHouseholdIncomes = useAuthStore((s) => s.updateHouseholdIncomes);
   const navigate = useNavigate();
+  const [skipError, setSkipError] = useState<string | null>(null);
 
   async function handleSkip() {
-    await updateHouseholdIncomes(
-      members.map((m) => ({ userId: m.id, monthlyIncomeClp: m.monthlyIncomeClp })),
-    );
-    navigate('/', { replace: true });
+    setSkipError(null);
+    try {
+      // Saving current values marks the household as configured.
+      await updateHouseholdIncomes(
+        members.map((member) => ({ userId: member.id, monthlyIncomeClp: member.monthlyIncomeClp })),
+      );
+      navigate('/', { replace: true });
+    } catch (err) {
+      setSkipError(getErrorMessage(err, 'No pudimos continuar. Intenta nuevamente.'));
+    }
   }
 
   return (
     <div className="flex min-h-dvh flex-col justify-center bg-stone-ground px-4 py-10 sm:px-6">
       <div className="mx-auto w-full max-w-xl">
-        <div className="mb-8 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-pine-900 text-white shadow-sm">
-            <Home className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <span className="block font-display text-xl font-bold text-stone-ink">Nido</span>
-            <span className="block text-xs font-medium text-stone-muted">
-              {household?.name ?? 'Configuración inicial'}
-            </span>
-          </div>
+        <div className="mb-8 flex items-baseline justify-between gap-3">
+          <Wordmark size="lg" />
+          <span className="text-sm text-stone-muted">{household?.name}</span>
         </div>
 
-        <section className="rounded-2xl border border-stone-border bg-stone-surface p-6 shadow-xs sm:p-8">
+        <section className="nido-card p-6 sm:p-8">
           <h1 className="text-2xl font-bold text-stone-ink sm:text-3xl">
             Sueldos mensuales del hogar
           </h1>
@@ -47,6 +53,12 @@ export function InitialSetupPage() {
               onSaved={() => navigate('/', { replace: true })}
             />
           </div>
+
+          {skipError ? (
+            <Alert tone="error" className="mt-4">
+              {skipError}
+            </Alert>
+          ) : null}
 
           <div className="mt-4 text-right">
             <button

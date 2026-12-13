@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { apiRequest } from '../../shared/api/http';
+import { getErrorMessage } from '../../shared/utils/errors';
 import type {
   CopyPreviewResponse,
   CopyPreviousResponse,
@@ -65,12 +66,27 @@ interface ExpensesState {
   reset: () => void;
 }
 
+function periodQuery(period: Period): string {
+  return `year=${period.year}&month=${period.month}`;
+}
+
+let latestFetchId = 0;
+
+function initialState(): Pick<
+  ExpensesState,
+  'period' | 'expenses' | 'summary' | 'isLoading' | 'error'
+> {
+  return {
+    period: getCurrentPeriod(),
+    expenses: [],
+    summary: EMPTY_SUMMARY,
+    isLoading: false,
+    error: null,
+  };
+}
+
 export const useExpensesStore = create<ExpensesState>((set, get) => ({
-  period: getCurrentPeriod(),
-  expenses: [],
-  summary: EMPTY_SUMMARY,
-  isLoading: false,
-  error: null,
+  ...initialState(),
 
   setPeriod(period) {
     set({ period });
@@ -78,18 +94,17 @@ export const useExpensesStore = create<ExpensesState>((set, get) => ({
   },
 
   navigateMonth(delta) {
-    const next = stepPeriod(get().period, delta);
-    set({ period: next });
-    void get().fetchPeriod(next);
+    get().setPeriod(stepPeriod(get().period, delta));
   },
 
   async fetchPeriod(explicitPeriod) {
     const period = explicitPeriod ?? get().period;
+    const requestId = ++latestFetchId;
     set({ isLoading: true, error: null });
     try {
-      const data = await apiRequest<ListExpensesResponse>(
-        `/api/expenses?year=${period.year}&month=${period.month}`,
-      );
+      const data = await apiRequest<ListExpensesResponse>(`/api/expenses?${periodQuery(period)}`);
+      // Ignore stale responses when the user navigates months quickly.
+      if (requestId !== latestFetchId) return;
       set({
         period: data.period,
         expenses: data.expenses,
@@ -97,9 +112,10 @@ export const useExpensesStore = create<ExpensesState>((set, get) => ({
         isLoading: false,
       });
     } catch (err) {
+      if (requestId !== latestFetchId) return;
       set({
         isLoading: false,
-        error: err instanceof Error ? err.message : 'No pudimos cargar los gastos del mes.',
+        error: getErrorMessage(err, 'No pudimos cargar los gastos del mes.'),
       });
     }
   },
@@ -161,7 +177,7 @@ export const useExpensesStore = create<ExpensesState>((set, get) => ({
       set({
         expenses: prevExpenses,
         summary: prevSummary,
-        error: err instanceof Error ? err.message : 'No pudimos actualizar el estado del gasto.',
+        error: getErrorMessage(err, 'No pudimos actualizar el estado del gasto.'),
       });
     }
   },
@@ -176,7 +192,7 @@ export const useExpensesStore = create<ExpensesState>((set, get) => ({
   async fetchCopyPreview(explicitPeriod) {
     const period = explicitPeriod ?? get().period;
     return apiRequest<CopyPreviewResponse>(
-      `/api/expenses/copy-preview?year=${period.year}&month=${period.month}`,
+      `/api/expenses/copy-preview?${periodQuery(period)}`,
     );
   },
 
@@ -195,12 +211,6 @@ export const useExpensesStore = create<ExpensesState>((set, get) => ({
   },
 
   reset() {
-    set({
-      period: getCurrentPeriod(),
-      expenses: [],
-      summary: EMPTY_SUMMARY,
-      isLoading: false,
-      error: null,
-    });
+    set(initialState());
   },
 }));

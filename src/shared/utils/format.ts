@@ -68,6 +68,10 @@ export function getCurrentPeriod(): Period {
   };
 }
 
+export function isSamePeriod(a: Period, b: Period): boolean {
+  return a.year === b.year && a.month === b.month;
+}
+
 export function stepPeriod(period: Period, deltaMonths: number): Period {
   const totalMonths = period.year * 12 + (period.month - 1) + deltaMonths;
   const year = Math.floor(totalMonths / 12);
@@ -85,7 +89,7 @@ export function formatEstimatedEndMonth(
   if (remaining === 0) return 'Última cuota';
   const end = stepPeriod({ year, month }, remaining);
   const shortMonth = MONTH_SHORT[end.month - 1] ?? '';
-  return `Termina ${shortMonth} ${end.year}`;
+  return `Termina en ${shortMonth} ${end.year}`;
 }
 
 export interface CategoryMeta {
@@ -96,52 +100,13 @@ export interface CategoryMeta {
 }
 
 export const CATEGORY_META: Record<ExpenseCategory, CategoryMeta> = {
-  vivienda: {
-    label: 'Vivienda',
-    dotColor: '#13294b',
-    badgeBg: '#e4ecf6',
-    badgeText: '#13294b',
-  },
-  creditos: {
-    label: 'Créditos y cuotas',
-    dotColor: '#1d4ed8',
-    badgeBg: '#dbeafe',
-    badgeText: '#1e3a8a',
-  },
-  servicios: {
-    label: 'Servicios básicos',
-    dotColor: '#2a6f8f',
-    badgeBg: '#e3f0f6',
-    badgeText: '#1f536b',
-  },
-  alimentacion: {
-    label: 'Alimentación',
-    dotColor: '#1e6b47',
-    badgeBg: '#e2f4ea',
-    badgeText: '#175438',
-  },
-  transporte: {
-    label: 'Transporte',
-    dotColor: '#9a5b13',
-    badgeBg: '#fdf1dc',
-    badgeText: '#7c470b',
-  },
-  salud: {
-    label: 'Salud',
-    dotColor: '#9e3b5c',
-    badgeBg: '#f9e6ec',
-    badgeText: '#7d2945',
-  },
-  suscripciones: {
-    label: 'Suscripciones',
-    dotColor: '#5b4b8a',
-    badgeBg: '#edeaf7',
-    badgeText: '#44366b',
-  },
-  otros: {
-    label: 'Otros',
-    dotColor: '#5c584f',
-    badgeBg: '#eeebe3',
-    badgeText: '#423f38',
-  },
+  vivienda: { label: 'Vivienda', dotColor: '#16211b', badgeBg: '#e3e8e3', badgeText: '#16211b' },
+  creditos: { label: 'Créditos y cuotas', dotColor: '#7b2d52', badgeBg: '#f3e3eb', badgeText: '#6a2446' },
+  servicios: { label: 'Servicios básicos', dotColor: '#2f6286', badgeBg: '#e2ecf3', badgeText: '#24506e' },
+  alimentacion: { label: 'Alimentación', dotColor: '#2e6b52', badgeBg: '#dcebe1', badgeText: '#245641' },
+  transporte: { label: 'Transporte', dotColor: '#b07a12', badgeBg: '#f8ecca', badgeText: '#7a4f00' },
+  salud: { label: 'Salud', dotColor: '#b4483a', badgeBg: '#f8e4e0', badgeText: '#8e3428' },
+  suscripciones: { label: 'Suscripciones', dotColor: '#5a5498', badgeBg: '#e9e8f5', badgeText: '#454080' },
+  ahorro: { label: 'Ahorro', dotColor: '#1f7a7a', badgeBg: '#dcefee', badgeText: '#165f5f' },
+  otros: { label: 'Otros', dotColor: '#7d867f', badgeBg: '#e6eae3', badgeText: '#454e48' },
 };
