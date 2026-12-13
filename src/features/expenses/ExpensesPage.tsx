@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ReceiptText, Search, SearchX } from 'lucide-react';
 import { MonthNavigator } from '../../shared/components/MonthNavigator';
 import type { Expense, MonthlySummary } from '../../shared/types/domain';
@@ -23,12 +24,17 @@ import {
   type StatusFilter,
 } from './expenses.selectors';
 
-const FILTER_OPTIONS: { id: StatusFilter; label: string }[] = [
-  { id: 'all', label: 'Todos' },
-  { id: 'pending', label: 'Pendientes' },
-  { id: 'paid', label: 'Pagados' },
-  { id: 'installments', label: 'En cuotas' },
+const FILTER_OPTIONS: { id: StatusFilter; label: string; param: string | null }[] = [
+  { id: 'all', label: 'Todos', param: null },
+  { id: 'pending', label: 'Pendientes', param: 'pendientes' },
+  { id: 'paid', label: 'Pagados', param: 'pagados' },
+  { id: 'installments', label: 'En cuotas', param: 'cuotas' },
 ];
+
+/** Reads `?estado=` so other pages can deep-link into a filtered ledger. */
+function filterFromParam(param: string | null): StatusFilter {
+  return FILTER_OPTIONS.find((option) => option.param === param)?.id ?? 'all';
+}
 
 const SORT_LABELS: Record<SortColumn, string> = {
   name: 'Gasto',
@@ -50,6 +56,30 @@ function countForFilter(filter: StatusFilter, total: number, summary: MonthlySum
   }
 }
 
+function PaymentProgress({ summary }: { summary: MonthlySummary }) {
+  const percent = Math.round((summary.paidCount / summary.totalCount) * 100);
+  return (
+    <div className="mt-4 max-w-sm">
+      <p className="text-sm text-stone-muted">
+        <strong className="tabular-nums font-bold text-stone-ink">
+          {summary.paidCount} de {summary.totalCount}
+        </strong>{' '}
+        pagados este mes
+      </p>
+      <div
+        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-subtle"
+        role="progressbar"
+        aria-valuenow={summary.paidCount}
+        aria-valuemin={0}
+        aria-valuemax={summary.totalCount}
+        aria-label="Gastos pagados"
+      >
+        <div className="h-full rounded-full bg-moss-700 transition-[width] duration-300" style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  );
+}
+
 export function ExpensesPage() {
   const period = useExpensesStore((s) => s.period);
   const expenses = useExpensesStore((s) => s.expenses);
@@ -62,7 +92,8 @@ export function ExpensesPage() {
   const togglePaid = useExpensesStore((s) => s.togglePaid);
 
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<StatusFilter>('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filter = filterFromParam(searchParams.get('estado'));
   const [sort, setSort] = useState<SortState>({ column: 'amountClp', direction: 'descending' });
   const [sortAnnouncement, setSortAnnouncement] = useState('');
   const [formOpen, setFormOpen] = useState(false);
@@ -108,6 +139,7 @@ export function ExpensesPage() {
         }
       >
         <MonthNavigator period={period} onNavigate={navigateMonth} onSelectPeriod={setPeriod} />
+        {summary.totalCount > 0 ? <PaymentProgress summary={summary} /> : null}
       </PageHeader>
 
       {statusMessage ? (
@@ -146,7 +178,9 @@ export function ExpensesPage() {
                 key={option.id}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() => setFilter(option.id)}
+                onClick={() =>
+                  setSearchParams(option.param ? { estado: option.param } : {}, { replace: true })
+                }
                 className={cn(
                   'inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors',
                   isActive

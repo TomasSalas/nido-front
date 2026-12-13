@@ -14,6 +14,16 @@ export function formatClp(amount: number): string {
   return clpFormatter.format(Math.round(amount));
 }
 
+const clpCompactFormatter = new Intl.NumberFormat('es-CL', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+/** Short axis label: "$1,2 M", "$850 mil". */
+export function formatClpCompact(amount: number): string {
+  return `$${clpCompactFormatter.format(Math.round(amount))}`;
+}
+
 export function formatClpInput(raw: string | number): string {
   const digits = String(raw).replace(/[^\d]/g, '');
   if (!digits) return '';
@@ -54,6 +64,10 @@ const MONTH_SHORT = [
   'nov',
   'dic',
 ] as const;
+
+export function formatShortMonth(period: Period): string {
+  return MONTH_SHORT[period.month - 1] ?? '';
+}
 
 export function formatPeriodLabel(period: Period): string {
   const name = MONTH_NAMES[period.month - 1] ?? '';

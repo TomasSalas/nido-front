@@ -1,21 +1,22 @@
-import { useEffect, useState } from 'react';
-import { CalendarClock, Copy, Plus } from 'lucide-react';
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { CalendarClock } from 'lucide-react';
 import { MonthNavigator } from '../../shared/components/MonthNavigator';
 import { Alert } from '../../shared/ui/Alert';
-import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { PageHeader } from '../../shared/ui/PageHeader';
 import { SkeletonRows } from '../../shared/ui/Skeleton';
 import { pluralize } from '../../shared/utils/expense';
 import { formatPeriodLabel, stepPeriod } from '../../shared/utils/format';
-import { CopyPreviousMonthModal } from '../expenses/CopyPreviousMonthModal';
-import { ExpenseFormModal } from '../expenses/ExpenseFormModal';
-import { MonthActions } from '../expenses/MonthActions';
 import { useExpensesStore } from '../expenses/expenses.store';
 import { BalanceBand } from './BalanceBand';
-import { InsightsColumn } from './InsightsColumn';
-import { PendingList } from './PendingList';
+import { CategorySection, DebtSection } from './InsightSections';
+import { PendingSummary } from './PendingSummary';
 
+/**
+ * Read-only monthly overview. Every change (paying, adding, copying) happens
+ * in the expenses ledger; this page only links there.
+ */
 export function DashboardPage() {
   const period = useExpensesStore((s) => s.period);
   const expenses = useExpensesStore((s) => s.expenses);
@@ -25,96 +26,56 @@ export function DashboardPage() {
   const fetchPeriod = useExpensesStore((s) => s.fetchPeriod);
   const navigateMonth = useExpensesStore((s) => s.navigateMonth);
   const setPeriod = useExpensesStore((s) => s.setPeriod);
-  const togglePaid = useExpensesStore((s) => s.togglePaid);
-
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showCopyModal, setShowCopyModal] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   // Month navigation fetches through the store; only load once on mount here.
   useEffect(() => {
     void fetchPeriod();
   }, [fetchPeriod]);
 
-  const periodLabel = formatPeriodLabel(period);
-  const previousPeriodLabel = formatPeriodLabel(stepPeriod(period, -1));
-  const canCopyPrevious = summary.previousMonthCount > 0;
   const hasExpenses = expenses.length > 0;
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        actions={
-          <MonthActions
-            canCopyPrevious={canCopyPrevious}
-            onCopyPrevious={() => setShowCopyModal(true)}
-            onCreate={() => setShowAddModal(true)}
-          />
-        }
-      >
+      <PageHeader>
         <MonthNavigator period={period} onNavigate={navigateMonth} onSelectPeriod={setPeriod} />
       </PageHeader>
 
-      {statusMessage ? (
-        <Alert tone="success" onDismiss={() => setStatusMessage(null)}>
-          {statusMessage}
-        </Alert>
-      ) : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       <BalanceBand summary={summary} />
 
       {isLoading && !hasExpenses ? (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr]">
-          <SkeletonRows count={4} className="nido-card p-6" rowClassName="h-11" />
-          <SkeletonRows count={4} rowClassName="h-10" />
-        </div>
+        <SkeletonRows count={3} rowClassName="h-16" />
       ) : !hasExpenses ? (
         <section className="nido-card">
           <EmptyState
             icon={CalendarClock}
-            title={`Sin gastos en ${periodLabel}`}
+            title={`Aún no hay gastos en ${formatPeriodLabel(period).toLowerCase()}`}
             description={
-              canCopyPrevious
-                ? `Hay ${pluralize(summary.previousMonthCount, 'gasto')} en ${previousPeriodLabel}. Cópialos para avanzar tus cuotas automáticamente.`
-                : 'Agrega tus gastos fijos, variables o créditos en cuotas.'
+              summary.previousMonthCount > 0
+                ? `En ${formatPeriodLabel(stepPeriod(period, -1)).toLowerCase()} hubo ${pluralize(summary.previousMonthCount, 'gasto')}. Puedes copiarlos desde Gastos y las cuotas avanzan solas.`
+                : 'Agrega los gastos del mes en Gastos para ver aquí el resumen.'
             }
             actions={
-              <>
-                {canCopyPrevious ? (
-                  <Button onClick={() => setShowCopyModal(true)} className="px-5">
-                    <Copy className="h-4 w-4" aria-hidden="true" />
-                    Copiar desde {previousPeriodLabel}
-                  </Button>
-                ) : null}
-                <Button variant="secondary" onClick={() => setShowAddModal(true)} className="px-5">
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Agregar gasto
-                </Button>
-              </>
+              <Link
+                to="/gastos"
+                className="inline-flex min-h-11 items-center rounded-full bg-pine-900 px-5 text-sm font-bold text-pine-ink hover:bg-pine-800 sm:min-h-10"
+              >
+                Ir a Gastos
+              </Link>
             }
           />
         </section>
       ) : (
-        <div className="grid grid-cols-1 gap-8 border-t border-stone-border pt-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12 lg:items-start">
-          <PendingList period={period} expenses={expenses} onTogglePaid={(e) => void togglePaid(e)} />
-          <InsightsColumn expenses={expenses} summary={summary} />
-        </div>
+        <>
+          <PendingSummary period={period} expenses={expenses} summary={summary} />
+
+          <div className="grid grid-cols-1 gap-10 border-t border-stone-border pt-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+            <CategorySection summary={summary} />
+            <DebtSection expenses={expenses} />
+          </div>
+        </>
       )}
-
-      <ExpenseFormModal
-        open={showAddModal}
-        period={period}
-        editingExpense={null}
-        onClose={() => setShowAddModal(false)}
-      />
-
-      <CopyPreviousMonthModal
-        open={showCopyModal}
-        period={period}
-        onClose={() => setShowCopyModal(false)}
-        onSuccess={(count) => setStatusMessage(`Copiados ${pluralize(count, 'gasto')} a ${periodLabel}.`)}
-      />
     </div>
   );
 }
