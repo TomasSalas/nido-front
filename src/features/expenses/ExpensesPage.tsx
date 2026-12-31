@@ -5,6 +5,7 @@ import { MonthNavigator } from '../../shared/components/MonthNavigator';
 import type { Expense, MonthlySummary } from '../../shared/types/domain';
 import { Alert } from '../../shared/ui/Alert';
 import { EmptyState } from '../../shared/ui/EmptyState';
+import { Input } from '../../shared/ui/Input';
 import { PageHeader } from '../../shared/ui/PageHeader';
 import { SkeletonRows } from '../../shared/ui/Skeleton';
 import { cn } from '../../shared/utils/cn';
@@ -16,13 +17,7 @@ import { ExpenseFormModal } from './ExpenseFormModal';
 import { ExpenseTable } from './ExpenseTable';
 import { MonthActions } from './MonthActions';
 import { useExpensesStore } from './expenses.store';
-import {
-  nextSort,
-  selectVisibleExpenses,
-  type SortColumn,
-  type SortState,
-  type StatusFilter,
-} from './expenses.selectors';
+import { selectVisibleExpenses, type StatusFilter } from './expenses.selectors';
 
 const FILTER_OPTIONS: { id: StatusFilter; label: string; param: string | null }[] = [
   { id: 'all', label: 'Todos', param: null },
@@ -35,13 +30,6 @@ const FILTER_OPTIONS: { id: StatusFilter; label: string; param: string | null }[
 function filterFromParam(param: string | null): StatusFilter {
   return FILTER_OPTIONS.find((option) => option.param === param)?.id ?? 'all';
 }
-
-const SORT_LABELS: Record<SortColumn, string> = {
-  name: 'Gasto',
-  status: 'Estado',
-  dueDay: 'Vence',
-  amountClp: 'Monto',
-};
 
 function countForFilter(filter: StatusFilter, total: number, summary: MonthlySummary): number {
   switch (filter) {
@@ -94,8 +82,6 @@ export function ExpensesPage() {
   const [query, setQuery] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const filter = filterFromParam(searchParams.get('estado'));
-  const [sort, setSort] = useState<SortState>({ column: 'amountClp', direction: 'descending' });
-  const [sortAnnouncement, setSortAnnouncement] = useState('');
   const [formOpen, setFormOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null);
@@ -107,17 +93,9 @@ export function ExpensesPage() {
   }, [fetchPeriod]);
 
   const visibleExpenses = useMemo(
-    () => selectVisibleExpenses(expenses, filter, query, sort),
-    [expenses, filter, query, sort],
+    () => selectVisibleExpenses(expenses, filter, query),
+    [expenses, filter, query],
   );
-
-  function handleSort(column: SortColumn) {
-    const next = nextSort(sort, column);
-    setSort(next);
-    setSortAnnouncement(
-      `Ordenado por ${SORT_LABELS[column]}, ${next.direction === 'ascending' ? 'ascendente' : 'descendente'}, ${pluralize(visibleExpenses.length, 'gasto')}`,
-    );
-  }
 
   function openForm(expense: Expense | null) {
     setEditingExpense(expense);
@@ -150,23 +128,21 @@ export function ExpensesPage() {
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       <search className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 sm:max-w-xs">
+        <div className="flex-1 sm:max-w-xs">
           <label htmlFor="expense-search" className="sr-only">
-            Buscar gasto por nombre o categoría
+            Buscar gasto por nombre, categoría o N° de cliente
           </label>
-          <Search
-            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-muted"
-            aria-hidden="true"
-          />
-          <input
+          <Input
             id="expense-search"
             type="search"
+            iconLeft={<Search className="h-4 w-4" />}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onClear={() => setQuery('')}
             autoCorrect="off"
             spellCheck={false}
             placeholder="Buscar crédito, arriendo, luz..."
-            className="nido-input min-h-10 rounded-full pl-10 text-sm"
+            className="min-h-10 rounded-full text-sm [&::-webkit-search-cancel-button]:hidden"
           />
         </div>
 
@@ -203,10 +179,6 @@ export function ExpensesPage() {
         </div>
       </search>
 
-      <p role="status" className="sr-only">
-        {sortAnnouncement}
-      </p>
-
       <section className="nido-card overflow-hidden">
         {isLoading && isMonthEmpty ? (
           <SkeletonRows className="p-6" />
@@ -226,8 +198,6 @@ export function ExpensesPage() {
           <ExpenseTable
             period={period}
             expenses={visibleExpenses}
-            sort={sort}
-            onSort={handleSort}
             onTogglePaid={(expense) => void togglePaid(expense)}
             onEdit={openForm}
             onDelete={setDeletingExpense}

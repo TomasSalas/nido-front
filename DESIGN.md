@@ -22,8 +22,8 @@ cuotas for every debt. Calm, legible, no decoration that does not carry informat
   Schibsted's tabular figures give the CLP thousands separator a full digit width.
 
 ## Signature
-- **Cuota tally:** every installment debt shows a fixed row of 20 ticks filled in
-  proportion to progress, with the exact `3 de 48` and the finish month in text.
+- **Cuota tally:** every installment debt shows a bar filled to exactly
+  current / total, with the exact `3 de 48` and the finish month in text.
   The same component is used everywhere (dashboard, ledger, login sample).
 - **Monthly statement:** the dashboard opens with "Quedan libres $X de $Y que entran
   este mes" and one allocation bar (paid / to pay / free).
@@ -36,6 +36,6 @@ cuotas for every debt. Calm, legible, no decoration that does not carry informat
 - One orchestrated motion: the allocation bar grows on load. Everything else responds to user action only.
 
 ## Components (`src/shared/ui`)
-`Button`, `Alert`, `Field` + `invalidProps`, `MoneyInput`, `Badge` / `CategoryBadge` / `YouBadge`,
+`Button`, `Alert`, `Field` + `invalidProps`, `Input`, `Select`, `Textarea`, `Toggle`, `MoneyInput`, `Badge` / `CategoryBadge` / `YouBadge`,
 `EmptyState`, `SkeletonRows`, `Pagination`, `PageHeader`, `Wordmark`.
 Inputs use `.nido-input`; sheets use `.nido-card`.

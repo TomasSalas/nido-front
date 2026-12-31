@@ -42,11 +42,20 @@ function Headline({ summary }: { summary: MonthlySummary }) {
         de {formatClp(summary.householdIncomeClp)} que entran este mes.{' '}
         {isOverspent
           ? 'Los gastos superan los ingresos del hogar.'
-          : `Ya está comprometido el ${Math.round(percentOf(summary.totalClp, summary.householdIncomeClp))}%.`}{' '}
+          : `Ya está comprometido el ${Math.round(percentOf(summary.totalClp - summary.fromSavingsClp, summary.householdIncomeClp))}%.`}{' '}
         <Link to="/hogar" className="whitespace-nowrap font-semibold text-accent-500 underline decoration-accent-200 decoration-2 underline-offset-4 hover:decoration-accent-500">
           Editar sueldos
         </Link>
       </p>
+      {summary.fromSavingsClp > 0 ? (
+        <p className="mt-1 text-sm text-stone-muted">
+          Aparte, {formatClp(summary.fromSavingsClp)} se pagan con los{' '}
+          <Link to="/ahorros" className="font-semibold text-accent-500 underline decoration-accent-200 decoration-2 underline-offset-4 hover:decoration-accent-500">
+            ahorros
+          </Link>
+          .
+        </p>
+      ) : null}
     </>
   );
 }
@@ -85,11 +94,13 @@ function LegendItem({
   );
 }
 
-/** How this month's income splits into paid, still to pay and free. */
+/** How this month's income splits into paid, still to pay and free. Leaves out what savings pay. */
 export function BalanceBand({ summary }: { summary: MonthlySummary }) {
-  const base = Math.max(summary.householdIncomeClp, summary.totalClp, 1);
-  const paidShare = Math.min(100, percentOf(summary.paidClp, base));
-  const pendingShare = Math.min(100 - paidShare, percentOf(summary.pendingClp, base));
+  const paidClp = summary.paidClp - summary.fromSavingsPaidClp;
+  const pendingClp = summary.pendingClp - (summary.fromSavingsClp - summary.fromSavingsPaidClp);
+  const base = Math.max(summary.householdIncomeClp, paidClp + pendingClp, 1);
+  const paidShare = Math.min(100, percentOf(paidClp, base));
+  const pendingShare = Math.min(100 - paidShare, percentOf(pendingClp, base));
   const free = Math.max(0, summary.availableClp);
 
   return (
@@ -99,15 +110,15 @@ export function BalanceBand({ summary }: { summary: MonthlySummary }) {
         <Headline summary={summary} />
       </div>
         <dl className="grid grid-cols-3 gap-4 lg:col-start-2 lg:row-start-1 lg:grid-cols-1 lg:gap-0 max-lg:row-start-3">
-          <LegendItem swatch="bg-moss-700" label="Pagado" value={summary.paidClp} />
-          <LegendItem swatch="bg-amber-500" label="Por pagar" value={summary.pendingClp} strong />
+          <LegendItem swatch="bg-moss-700" label="Pagado" value={paidClp} />
+          <LegendItem swatch="bg-amber-500" label="Por pagar" value={pendingClp} strong />
           <LegendItem swatch="bg-stone-surface ring-1 ring-stone-border ring-inset" label="Libre" value={free} />
         </dl>
 
       <div
         className="flex h-3 w-full overflow-hidden lg:col-span-2 lg:mt-2 max-lg:row-start-2 rounded-[4px] bg-stone-surface ring-1 ring-stone-border ring-inset"
         role="img"
-        aria-label={`Pagado ${formatClp(summary.paidClp)}, por pagar ${formatClp(summary.pendingClp)}, libre ${formatClp(free)}`}
+        aria-label={`Pagado ${formatClp(paidClp)}, por pagar ${formatClp(pendingClp)}, libre ${formatClp(free)}`}
       >
         <Segment share={paidShare} className="bg-moss-700" />
         <Segment share={pendingShare} className="bg-amber-500 [animation-delay:120ms]" />

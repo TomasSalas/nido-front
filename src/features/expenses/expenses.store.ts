@@ -7,6 +7,7 @@ import type {
   Expense,
   ExpenseCategory,
   MonthlySummary,
+  PaymentSource,
   Period,
 } from '../../shared/types/domain';
 import { getCurrentPeriod, stepPeriod } from '../../shared/utils/format';
@@ -21,7 +22,9 @@ export interface CreateExpensePayload {
   currentInstallment?: number | null;
   totalInstallments?: number | null;
   isPaid: boolean;
+  paidFrom: PaymentSource;
   dueDay?: number | null;
+  clientNumber?: string | null;
   notes?: string | null;
 }
 
@@ -39,6 +42,8 @@ const EMPTY_SUMMARY: MonthlySummary = {
   totalClp: 0,
   paidClp: 0,
   pendingClp: 0,
+  fromSavingsClp: 0,
+  fromSavingsPaidClp: 0,
   totalCount: 0,
   paidCount: 0,
   pendingCount: 0,
@@ -158,6 +163,8 @@ export const useExpensesStore = create<ExpensesState>((set, get) => ({
         ...prevSummary,
         paidClp: prevSummary.paidClp + delta,
         pendingClp: prevSummary.pendingClp - delta,
+        fromSavingsPaidClp:
+          prevSummary.fromSavingsPaidClp + (expense.paidFrom === 'ahorros' ? delta : 0),
         paidCount: prevSummary.paidCount + countDelta,
         pendingCount: prevSummary.pendingCount - countDelta,
       },

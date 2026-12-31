@@ -7,6 +7,7 @@ import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { ExpensesPage } from '../features/expenses/ExpensesPage';
 import { HouseholdPage } from '../features/household/HouseholdPage';
 import { InitialSetupPage } from '../features/household/InitialSetupPage';
+import { SavingsPage } from '../features/savings/SavingsPage';
 import type { Household } from '../shared/types/domain';
 import { Wordmark } from '../shared/ui/BrandMark';
 
@@ -95,6 +96,7 @@ export function App() {
         >
           <Route index element={<DashboardPage />} />
           <Route path="gastos" element={<ExpensesPage />} />
+          <Route path="ahorros" element={<SavingsPage />} />
           <Route path="hogar" element={<HouseholdPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

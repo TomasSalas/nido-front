@@ -1,63 +1,28 @@
-import { ArrowUp, Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { InstallmentProgress } from '../../shared/components/InstallmentProgress';
 import type { Expense, Period } from '../../shared/types/domain';
 import { Badge, CategoryBadge } from '../../shared/ui/Badge';
 import { cn } from '../../shared/utils/cn';
-import { getInstallment, isDueSoon, pluralize } from '../../shared/utils/expense';
-import { formatClp, formatPeriodLabel, getCurrentPeriod, isSamePeriod } from '../../shared/utils/format';
+import { getInstallment, pluralize } from '../../shared/utils/expense';
+import { formatClp, formatPeriodLabel } from '../../shared/utils/format';
 import { PaidToggle } from './PaidToggle';
-import { sumByStatus, type SortColumn, type SortState } from './expenses.selectors';
+import { sumByStatus } from './expenses.selectors';
 
 interface ExpenseTableProps {
   period: Period;
   expenses: Expense[];
-  sort: SortState;
-  onSort: (column: SortColumn) => void;
   onTogglePaid: (expense: Expense) => void;
   onEdit: (expense: Expense) => void;
   onDelete: (expense: Expense) => void;
 }
 
-function SortableHeader({
-  column,
-  label,
-  sort,
-  onSort,
-  align = 'left',
-}: {
-  column: SortColumn;
-  label: string;
-  sort: SortState;
-  onSort: (column: SortColumn) => void;
-  align?: 'left' | 'right';
-}) {
-  return (
-    <th
-      scope="col"
-      aria-sort={sort.column === column ? sort.direction : undefined}
-      className={align === 'right' ? 'text-right' : undefined}
-    >
-      <button
-        type="button"
-        onClick={() => onSort(column)}
-        className={align === 'right' ? 'justify-end' : undefined}
-      >
-        <span>{label}</span>
-        <ArrowUp className="nido-sort-icon h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-    </th>
-  );
-}
-
 function ExpenseRow({
   expense,
-  dueSoon,
   onTogglePaid,
   onEdit,
   onDelete,
 }: {
   expense: Expense;
-  dueSoon: boolean;
 } & Pick<ExpenseTableProps, 'onTogglePaid' | 'onEdit' | 'onDelete'>) {
   const installment = getInstallment(expense);
   const mutedWhenPaid = expense.isPaid ? 'text-stone-muted' : 'text-stone-ink';
@@ -79,6 +44,17 @@ function ExpenseRow({
             >
               {expense.name}
             </span>
+            {expense.paidFrom === 'ahorros' ? (
+              <Badge tone="success" className="mt-1">
+                Con ahorros
+              </Badge>
+            ) : null}
+            {expense.clientNumber ? (
+              <p className="mt-0.5 text-xs text-stone-muted">
+                N° cliente:{' '}
+                <span className="select-all break-all font-semibold text-stone-ink">{expense.clientNumber}</span>
+              </p>
+            ) : null}
             {expense.notes ? (
               <p className="mt-0.5 max-w-xs truncate text-xs text-stone-muted">{expense.notes}</p>
             ) : null}
@@ -121,16 +97,6 @@ function ExpenseRow({
         )}
       </td>
 
-      <td data-label="Vence" className="whitespace-nowrap px-4 py-3 text-xs">
-        {expense.dueDay ? (
-          <Badge tone={dueSoon ? 'warning' : 'neutral'} className="text-xs">
-            Día {expense.dueDay}
-          </Badge>
-        ) : (
-          <span className="text-stone-muted">—</span>
-        )}
-      </td>
-
       <td
         data-label="Monto"
         className={cn('tabular-nums px-4 py-3 text-right text-[15px] font-bold', mutedWhenPaid)}
@@ -165,13 +131,10 @@ function ExpenseRow({
 export function ExpenseTable({
   period,
   expenses,
-  sort,
-  onSort,
   onTogglePaid,
   onEdit,
   onDelete,
 }: ExpenseTableProps) {
-  const isCurrentPeriod = isSamePeriod(period, getCurrentPeriod());
   const totals = sumByStatus(expenses);
 
   return (
@@ -182,16 +145,21 @@ export function ExpenseTable({
         </caption>
         <thead className="bg-stone-ground text-xs font-semibold text-stone-muted">
           <tr>
-            <SortableHeader column="name" label="Gasto" sort={sort} onSort={onSort} />
-            <SortableHeader column="status" label="Estado" sort={sort} onSort={onSort} />
+            <th scope="col" className="px-5 py-3">
+              Gasto
+            </th>
+            <th scope="col" className="px-4 py-3">
+              Estado
+            </th>
             <th scope="col" className="px-4 py-3">
               Categoría
             </th>
             <th scope="col" className="px-4 py-3">
               Cuota
             </th>
-            <SortableHeader column="dueDay" label="Vence" sort={sort} onSort={onSort} />
-            <SortableHeader column="amountClp" label="Monto" sort={sort} onSort={onSort} align="right" />
+            <th scope="col" className="px-4 py-3 text-right">
+              Monto
+            </th>
             <th scope="col" className="px-5 py-3 text-right">
               Acciones
             </th>
@@ -202,7 +170,6 @@ export function ExpenseTable({
             <ExpenseRow
               key={expense.id}
               expense={expense}
-              dueSoon={isDueSoon(expense, isCurrentPeriod)}
               onTogglePaid={onTogglePaid}
               onEdit={onEdit}
               onDelete={onDelete}
@@ -211,7 +178,7 @@ export function ExpenseTable({
         </tbody>
         <tfoot className="border-t border-stone-border bg-stone-ground/80 text-xs font-semibold">
           <tr>
-            <td colSpan={5} className="px-5 py-3.5 text-stone-muted">
+            <td colSpan={4} className="px-5 py-3.5 text-stone-muted">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
                 <span>{pluralize(expenses.length, 'gasto')}</span>
                 <span className="tabular-nums text-moss-700">Pagado: {formatClp(totals.paid)}</span>

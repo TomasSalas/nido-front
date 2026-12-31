@@ -9,13 +9,7 @@ interface InstallmentProgressProps {
   compact?: boolean;
 }
 
-/** Every installment debt uses the same fixed number of ticks, whatever its total. */
-const TICKS = 20;
-
-/**
- * Installment tally: a fixed row of ticks filled in proportion to the cuotas
- * already reached. The exact ratio is always shown in text beside it.
- */
+/** Installment bar: its fill is exactly current / total, the ratio shown in text above it. */
 export function InstallmentProgress({
   current,
   total,
@@ -25,7 +19,7 @@ export function InstallmentProgress({
 }: InstallmentProgressProps) {
   const isFinal = current >= total;
   const endLabel = formatEstimatedEndMonth(year, month, current, total);
-  const filled = Math.max(1, Math.min(TICKS, Math.round((current / total) * TICKS)));
+  const percent = Math.min(100, (current / total) * 100);
 
   return (
     <div className={compact ? 'w-52' : 'w-full'}>
@@ -40,19 +34,12 @@ export function InstallmentProgress({
       <div
         role="progressbar"
         aria-valuenow={current}
-        aria-valuemin={1}
+        aria-valuemin={0}
         aria-valuemax={total}
         aria-label={`Cuota ${current} de ${total}, ${endLabel.toLowerCase()}`}
-        className={cn('mt-1.5 grid', compact ? 'h-1.5 gap-[2px]' : 'h-2 gap-[3px]')}
-        style={{ gridTemplateColumns: `repeat(${TICKS}, minmax(0, 1fr))` }}
+        className={cn('mt-1.5 overflow-hidden rounded-full bg-stone-border/70', compact ? 'h-1.5' : 'h-2')}
       >
-        {Array.from({ length: TICKS }, (_, index) => (
-          <span
-            key={index}
-            aria-hidden="true"
-            className={cn('rounded-[2px]', index < filled ? 'bg-moss-700' : 'bg-stone-border/70')}
-          />
-        ))}
+        <div className="h-full bg-moss-700" style={{ width: `${percent}%` }} />
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, ReceiptText, Users } from 'lucide-react';
+import { LayoutDashboard, LogOut, PiggyBank, ReceiptText, Users } from 'lucide-react';
 import { useAuthStore } from '../features/auth/auth.store';
 import { useExpensesStore } from '../features/expenses/expenses.store';
 import { Wordmark } from '../shared/ui/BrandMark';
@@ -8,6 +8,7 @@ import { cn } from '../shared/utils/cn';
 const NAV_ITEMS = [
   { to: '/', label: 'Resumen', icon: LayoutDashboard, end: true },
   { to: '/gastos', label: 'Gastos', icon: ReceiptText, end: false },
+  { to: '/ahorros', label: 'Ahorros', icon: PiggyBank, end: false },
   { to: '/hogar', label: 'Mi Nido', icon: Users, end: false },
 ] as const;
 
@@ -92,7 +93,7 @@ export function AppShell() {
 
       <nav
         aria-label="Navegación móvil"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-stone-border bg-stone-ground/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-stone-border bg-stone-ground/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
       >
         {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
           <NavLink

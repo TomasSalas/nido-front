@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ModalDialog } from '../../shared/components/ModalDialog';
@@ -7,7 +7,11 @@ import { EXPENSE_CATEGORIES, type Expense, type Period } from '../../shared/type
 import { Alert } from '../../shared/ui/Alert';
 import { Button } from '../../shared/ui/Button';
 import { Field, invalidProps } from '../../shared/ui/Field';
+import { Input } from '../../shared/ui/Input';
 import { MoneyInput } from '../../shared/ui/MoneyInput';
+import { Select } from '../../shared/ui/Select';
+import { Textarea } from '../../shared/ui/Textarea';
+import { Toggle } from '../../shared/ui/Toggle';
 import { getErrorMessage } from '../../shared/utils/errors';
 import {
   CATEGORY_META,
@@ -25,12 +29,14 @@ const expenseFormSchema = z
     amountText: z
       .string()
       .trim()
-      .refine((val) => parseClpInput(val) > 0, 'Ingresa un monto mayor a $0.'),
+      .refine((val) => /\d/.test(val), 'Ingresa un monto (puede ser 0).'),
     isInstallment: z.boolean(),
     currentInstallment: z.string().trim().optional(),
     totalInstallments: z.string().trim().optional(),
     dueDay: z.string().trim().optional(),
+    clientNumber: z.string().trim().max(60, 'Máximo 60 caracteres.').optional(),
     isPaid: z.boolean(),
+    fromSavings: z.boolean(),
     notes: z.string().trim().max(500).optional(),
   })
   .superRefine((data, ctx) => {
@@ -76,6 +82,11 @@ const expenseFormSchema = z
 type ExpenseFormValues = z.infer<typeof expenseFormSchema>;
 type ExpenseFields = Omit<CreateExpensePayload, 'year' | 'month'>;
 
+const CATEGORY_OPTIONS = EXPENSE_CATEGORIES.map((category) => ({
+  value: category,
+  label: CATEGORY_META[category].label,
+}));
+
 const EMPTY_FORM: ExpenseFormValues = {
   name: '',
   category: 'creditos',
@@ -84,7 +95,9 @@ const EMPTY_FORM: ExpenseFormValues = {
   currentInstallment: '1',
   totalInstallments: '12',
   dueDay: '',
+  clientNumber: '',
   isPaid: false,
+  fromSavings: false,
   notes: '',
 };
 
@@ -98,7 +111,9 @@ function toFormValues(expense: Expense | null): ExpenseFormValues {
     currentInstallment: String(expense.currentInstallment ?? EMPTY_FORM.currentInstallment),
     totalInstallments: String(expense.totalInstallments ?? EMPTY_FORM.totalInstallments),
     dueDay: expense.dueDay ? String(expense.dueDay) : '',
+    clientNumber: expense.clientNumber ?? '',
     isPaid: expense.isPaid,
+    fromSavings: expense.paidFrom === 'ahorros',
     notes: expense.notes ?? '',
   };
 }
@@ -117,7 +132,9 @@ function toExpenseFields(values: ExpenseFormValues): ExpenseFields {
     currentInstallment: values.isInstallment ? parseOptionalInt(values.currentInstallment) : null,
     totalInstallments: values.isInstallment ? parseOptionalInt(values.totalInstallments) : null,
     isPaid: values.isPaid,
+    paidFrom: values.fromSavings && values.category !== 'ahorro' ? 'ahorros' : 'sueldo',
     dueDay: parseOptionalInt(values.dueDay),
+    clientNumber: values.isInstallment ? null : values.clientNumber || null,
     notes: values.notes || null,
   };
 }
@@ -168,6 +185,8 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose }: Expe
   }, [open, editingExpense, form]);
 
   const isInstallment = form.watch('isInstallment');
+  const isSavingsDeposit = form.watch('category') === 'ahorro';
+  const fromSavings = form.watch('fromSavings');
   const currentInstallment = parseOptionalInt(form.watch('currentInstallment'));
   const totalInstallments = parseOptionalInt(form.watch('totalInstallments'));
 
@@ -203,14 +222,12 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose }: Expe
         {submitError ? <Alert tone="error">{submitError}</Alert> : null}
 
         <Field id="expense-name" label="Nombre del gasto" error={errors.name?.message}>
-          <input
+          <Input
             id="expense-name"
-            type="text"
             autoFocus
             enterKeyHint="next"
             {...invalidProps('expense-name', errors.name?.message)}
             {...form.register('name')}
-            className="nido-input"
             placeholder="Ej. Crédito Banco Estado, Arriendo, Luz"
           />
         </Field>
@@ -227,25 +244,28 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose }: Expe
           </Field>
 
           <Field id="expense-category" label="Categoría">
-            <select id="expense-category" {...form.register('category')} className="nido-input">
-              {EXPENSE_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {CATEGORY_META[category].label}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <Select
+                  id="expense-category"
+                  ref={field.ref}
+                  value={field.value}
+                  options={CATEGORY_OPTIONS}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
+            />
           </Field>
         </div>
 
         <div className="rounded-lg border border-stone-border bg-stone-ground/70 p-4">
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-stone-ink">
-            <input
-              type="checkbox"
-              {...form.register('isInstallment')}
-              className="h-4 w-4 accent-accent-500"
-            />
-            Es una deuda o compra en cuotas (ej. 3/48)
-          </label>
+          <Toggle
+            {...form.register('isInstallment')}
+            label="Es una deuda o compra en cuotas (ej. 3/48)"
+          />
 
           {isInstallment ? (
             <div className="mt-3.5 space-y-3">
@@ -256,13 +276,12 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose }: Expe
                   size="sm"
                   error={errors.currentInstallment?.message}
                 >
-                  <input
+                  <Input
                     id="expense-current-inst"
-                    type="text"
                     inputMode="numeric"
                     {...invalidProps('expense-current-inst', errors.currentInstallment?.message)}
                     {...form.register('currentInstallment')}
-                    className="nido-input tabular-nums min-h-11"
+                    className="tabular-nums min-h-11"
                     placeholder="3"
                   />
                 </Field>
@@ -272,13 +291,12 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose }: Expe
                   size="sm"
                   error={errors.totalInstallments?.message}
                 >
-                  <input
+                  <Input
                     id="expense-total-inst"
-                    type="text"
                     inputMode="numeric"
                     {...invalidProps('expense-total-inst', errors.totalInstallments?.message)}
                     {...form.register('totalInstallments')}
-                    className="nido-input tabular-nums min-h-11"
+                    className="tabular-nums min-h-11"
                     placeholder="48"
                   />
                 </Field>
@@ -288,33 +306,64 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose }: Expe
           ) : null}
         </div>
 
+        <div className="rounded-lg border border-stone-border bg-stone-ground/70 p-4">
+          {isSavingsDeposit ? (
+            <p className="text-sm text-stone-muted">
+              Al marcarlo como pagado, este monto se suma a sus ahorros.
+            </p>
+          ) : (
+            <>
+              <Toggle
+                {...form.register('fromSavings')}
+                aria-describedby="expense-from-savings-hint"
+                label="Se paga con los ahorros"
+              />
+              <p id="expense-from-savings-hint" className="mt-2 text-xs text-stone-muted">
+                {fromSavings
+                  ? 'No descuenta del sueldo. Baja el saldo de ahorros al marcarlo como pagado.'
+                  : 'Se paga con el sueldo del mes.'}
+              </p>
+            </>
+          )}
+        </div>
+
+        {!isInstallment ? (
+          <Field
+            id="expense-client-number"
+            label="N° de cliente (opcional)"
+            error={errors.clientNumber?.message}
+          >
+            <Input
+              id="expense-client-number"
+              autoComplete="off"
+              {...invalidProps('expense-client-number', errors.clientNumber?.message)}
+              {...form.register('clientNumber')}
+              placeholder="Ej. 1234567-8, como aparece en la boleta"
+            />
+          </Field>
+        ) : null}
+
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="expense-due-day" label="Día de vencimiento (opcional)" error={errors.dueDay?.message}>
-            <input
+            <Input
               id="expense-due-day"
-              type="text"
               inputMode="numeric"
               {...invalidProps('expense-due-day', errors.dueDay?.message)}
               {...form.register('dueDay')}
-              className="nido-input tabular-nums"
+              className="tabular-nums"
               placeholder="Ej. 10"
             />
           </Field>
 
           <div className="flex items-end sm:pb-3">
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-stone-ink">
-              <input type="checkbox" {...form.register('isPaid')} className="h-4 w-4 accent-moss-700" />
-              Marcar como pagado este mes
-            </label>
+            <Toggle {...form.register('isPaid')} label="Pagado este mes" />
           </div>
         </div>
 
         <Field id="expense-notes" label="Notas (opcional)">
-          <textarea
+          <Textarea
             id="expense-notes"
-            rows={2}
             {...form.register('notes')}
-            className="nido-input"
             placeholder="Ej. Cargo automático tarjeta CMR o transferencia día 5"
           />
         </Field>
