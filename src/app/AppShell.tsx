@@ -36,13 +36,14 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh bg-stone-ground text-stone-ink">
-      <header className="sticky top-0 z-20 border-b border-stone-border bg-stone-ground/92 backdrop-blur-sm">
+      {/* Scrolls away on touch devices: iPadOS blurs content pinned under its status bar. */}
+      <header className="z-20 border-b border-stone-border bg-stone-ground pt-[env(safe-area-inset-top)] desktop:sticky desktop:top-0">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
           <div className="flex items-center gap-10">
             <NavLink to="/" aria-label="Ir al resumen">
               <Wordmark />
             </NavLink>
-            <nav aria-label="Navegación principal" className="hidden h-16 items-stretch gap-7 md:flex">
+            <nav aria-label="Navegación principal" className="hidden h-16 items-stretch gap-7 desktop:flex">
               {NAV_ITEMS.map(({ to, label, end }) => (
                 <NavLink
                   key={to}
@@ -87,13 +88,13 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-9 lg:pb-14">
+      <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-9 desktop:pb-14">
         <Outlet />
       </main>
 
       <nav
         aria-label="Navegación móvil"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-stone-border bg-stone-ground/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+        className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border border-stone-border bg-stone-surface p-1.5 shadow-raised desktop:hidden"
       >
         {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
           <NavLink
@@ -102,12 +103,12 @@ export function AppShell() {
             end={end}
             className={({ isActive }) =>
               cn(
-                'flex flex-col items-center justify-center gap-1 border-t-[3px] py-2.5 text-[11px] font-semibold',
-                isActive ? 'border-stone-ink text-stone-ink' : 'border-transparent text-stone-muted',
+                'flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors active:bg-stone-subtle',
+                isActive ? 'bg-pine-100 text-stone-ink' : 'text-stone-muted',
               )
             }
           >
-            <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+            <Icon className="h-5 w-5" aria-hidden="true" />
             <span>{label}</span>
           </NavLink>
         ))}

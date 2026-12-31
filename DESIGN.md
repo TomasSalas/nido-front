@@ -29,10 +29,12 @@ cuotas for every debt. Calm, legible, no decoration that does not carry informat
   este mes" and one allocation bar (paid / to pay / free).
 
 ## Layout & structure
-- Top bar on paper (wordmark, text tabs with an ink underline); bottom tabs on mobile.
+- Top bar on paper (wordmark, text tabs with an ink underline); a floating rounded tab bar at the bottom on phones and tablets (touch), where the top bar
+  scrolls away with the page.
 - Left-aligned content, `max-w-6xl`.
 - Radius by hierarchy: sheets `0.875rem`, inner boxes and inputs `0.5rem`, buttons and chips fully round.
-- No floating card shadows; sheets are separated from paper by a hairline. Only dialogs lift.
+- No floating card shadows; sheets are separated from paper by a hairline. Only dialogs, menus and
+  the floating tab bar lift.
 - One orchestrated motion: the allocation bar grows on load. Everything else responds to user action only.
 
 ## Components (`src/shared/ui`)

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Wide screen with a mouse. Phones and tablets, of any width, get the bottom navigation. */
+@custom-variant desktop (@media (width >= 48rem) and (pointer: fine));
+
 @theme {
   /* One family; hierarchy comes from weight and size, not from a second face. */
   --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
