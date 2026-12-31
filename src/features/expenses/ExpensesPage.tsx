@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ReceiptText, Search, SearchX } from 'lucide-react';
+import { Copy, Plus, ReceiptText, Search, SearchX } from 'lucide-react';
 import { MonthNavigator } from '../../shared/components/MonthNavigator';
 import type { Expense, MonthlySummary } from '../../shared/types/domain';
 import { Alert } from '../../shared/ui/Alert';
+import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Input } from '../../shared/ui/Input';
-import { PageHeader } from '../../shared/ui/PageHeader';
 import { SkeletonRows } from '../../shared/ui/Skeleton';
 import { cn } from '../../shared/utils/cn';
 import { pluralize } from '../../shared/utils/expense';
@@ -15,7 +15,6 @@ import { CopyPreviousMonthModal } from './CopyPreviousMonthModal';
 import { DeleteExpenseDialog } from './DeleteExpenseDialog';
 import { ExpenseFormModal } from './ExpenseFormModal';
 import { ExpenseTable } from './ExpenseTable';
-import { MonthActions } from './MonthActions';
 import { useExpensesStore } from './expenses.store';
 import { selectVisibleExpenses, type StatusFilter } from './expenses.selectors';
 
@@ -42,30 +41,6 @@ function countForFilter(filter: StatusFilter, total: number, summary: MonthlySum
     case 'installments':
       return summary.installmentCount;
   }
-}
-
-function PaymentProgress({ summary }: { summary: MonthlySummary }) {
-  const percent = Math.round((summary.paidCount / summary.totalCount) * 100);
-  return (
-    <div className="mt-4 max-w-sm">
-      <p className="text-sm text-stone-muted">
-        <strong className="tabular-nums font-bold text-stone-ink">
-          {summary.paidCount} de {summary.totalCount}
-        </strong>{' '}
-        pagados este mes
-      </p>
-      <div
-        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-subtle"
-        role="progressbar"
-        aria-valuenow={summary.paidCount}
-        aria-valuemin={0}
-        aria-valuemax={summary.totalCount}
-        aria-label="Gastos pagados"
-      >
-        <div className="h-full rounded-full bg-moss-700 transition-[width] duration-300" style={{ width: `${percent}%` }} />
-      </div>
-    </div>
-  );
 }
 
 export function ExpensesPage() {
@@ -107,28 +82,24 @@ export function ExpensesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        actions={
-          <MonthActions
-            canCopyPrevious={summary.previousMonthCount > 0}
-            onCopyPrevious={() => setCopyOpen(true)}
-            onCreate={() => openForm(null)}
-          />
-        }
-      >
-        <MonthNavigator period={period} onNavigate={navigateMonth} onSelectPeriod={setPeriod} />
-        {summary.totalCount > 0 ? <PaymentProgress summary={summary} /> : null}
-      </PageHeader>
+      {/* Phone: month, then search beside "new", then filters. Wider: month and actions, then search and filters. */}
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:flex-wrap sm:gap-x-2.5 sm:gap-y-5">
+        <div className="col-span-2 sm:mr-auto">
+          <MonthNavigator period={period} onNavigate={navigateMonth} onSelectPeriod={setPeriod} />
+        </div>
 
-      {statusMessage ? (
-        <Alert tone="success" onDismiss={() => setStatusMessage(null)}>
-          {statusMessage}
-        </Alert>
-      ) : null}
-      {error ? <Alert tone="error">{error}</Alert> : null}
+        {summary.previousMonthCount > 0 ? (
+          <Button
+            variant="secondary"
+            onClick={() => setCopyOpen(true)}
+            className="col-span-2 sm:px-4"
+          >
+            <Copy className="h-4 w-4" aria-hidden="true" />
+            Copiar mes anterior
+          </Button>
+        ) : null}
 
-      <search className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex-1 sm:max-w-xs">
+        <search className="sm:order-2 sm:min-w-0 sm:max-w-xs sm:flex-1">
           <label htmlFor="expense-search" className="sr-only">
             Buscar gasto por nombre, categoría o N° de cliente
           </label>
@@ -141,12 +112,24 @@ export function ExpensesPage() {
             onClear={() => setQuery('')}
             autoCorrect="off"
             spellCheck={false}
-            placeholder="Buscar crédito, arriendo, luz..."
-            className="min-h-10 rounded-full text-sm [&::-webkit-search-cancel-button]:hidden"
+            placeholder="Buscar gasto"
+            className="min-h-11 rounded-md text-sm sm:min-h-10 [&::-webkit-search-cancel-button]:hidden"
           />
-        </div>
+        </search>
 
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar gastos">
+        <Button onClick={() => openForm(null)} className="px-4">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Nuevo gasto
+        </Button>
+
+        {/* Starts the second row on wide screens. */}
+        <span className="hidden sm:order-1 sm:block sm:basis-full sm:-mb-5" aria-hidden="true" />
+
+        <div
+          role="group"
+          aria-label="Filtrar gastos"
+          className="col-span-2 grid grid-cols-4 divide-x divide-stone-border overflow-hidden rounded-md border border-stone-border bg-stone-surface sm:order-3 sm:ml-auto sm:flex"
+        >
           {FILTER_OPTIONS.map((option) => {
             const isActive = filter === option.id;
             return (
@@ -158,26 +141,26 @@ export function ExpensesPage() {
                   setSearchParams(option.param ? { estado: option.param } : {}, { replace: true })
                 }
                 className={cn(
-                  'inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors',
-                  isActive
-                    ? 'border-stone-ink bg-stone-ink text-pine-ink'
-                    : 'border-stone-border text-stone-muted hover:border-stone-ink hover:text-stone-ink',
+                  'flex min-h-12 flex-col items-center justify-center text-xs font-semibold transition-colors focus-visible:-outline-offset-2 sm:min-h-[2.375rem] sm:flex-row sm:gap-1.5 sm:px-3.5 sm:text-[13px]',
+                  isActive ? 'bg-stone-ink text-pine-ink' : 'text-stone-ink hover:bg-stone-subtle',
                 )}
               >
-                <span>{option.label}</span>
-                <span
-                  className={cn(
-                    'tabular-nums text-xs font-medium',
-                    isActive ? 'text-pine-200' : 'text-stone-muted',
-                  )}
-                >
+                {option.label}
+                <span className={cn('tabular-nums font-medium', isActive ? 'text-pine-200' : 'text-stone-muted')}>
                   {countForFilter(option.id, expenses.length, summary)}
                 </span>
               </button>
             );
           })}
         </div>
-      </search>
+      </header>
+
+      {statusMessage ? (
+        <Alert tone="success" onDismiss={() => setStatusMessage(null)}>
+          {statusMessage}
+        </Alert>
+      ) : null}
+      {error ? <Alert tone="error">{error}</Alert> : null}
 
       <section className="nido-card overflow-hidden">
         {isLoading && isMonthEmpty ? (
@@ -200,7 +183,6 @@ export function ExpensesPage() {
             expenses={visibleExpenses}
             onTogglePaid={(expense) => void togglePaid(expense)}
             onEdit={openForm}
-            onDelete={setDeletingExpense}
           />
         )}
       </section>
@@ -210,6 +192,11 @@ export function ExpensesPage() {
         period={period}
         editingExpense={editingExpense}
         onClose={() => setFormOpen(false)}
+        onDelete={(expense) => {
+          // Close the form first: dialogs never stack.
+          setFormOpen(false);
+          setDeletingExpense(expense);
+        }}
       />
 
       <CopyPreviousMonthModal

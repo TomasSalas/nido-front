@@ -36,7 +36,7 @@ export function Input({ className, iconLeft, onClear, type = 'text', ...props }:
             onClear?.();
           }}
           aria-label="Limpiar"
-          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-stone-muted transition-colors hover:bg-stone-subtle hover:text-stone-ink"
+          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-stone-muted transition-colors hover:bg-stone-subtle hover:text-stone-ink"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

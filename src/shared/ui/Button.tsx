@@ -12,10 +12,10 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-9 gap-1.5 rounded-full px-3.5 text-xs',
-  md: 'min-h-11 gap-2 rounded-full px-5 text-sm sm:min-h-10',
-  lg: 'min-h-12 gap-2 rounded-full px-7 text-[15px]',
-  icon: 'h-9 w-9 rounded-full',
+  sm: 'min-h-9 gap-1.5 rounded-md px-3.5 text-xs',
+  md: 'min-h-11 gap-2 rounded-md px-5 text-sm sm:min-h-10',
+  lg: 'min-h-12 gap-2 rounded-md px-7 text-[15px]',
+  icon: 'h-9 w-9 rounded-md',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

@@ -42,37 +42,40 @@ export function DashboardPage() {
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 
-      <BalanceBand summary={summary} />
-
       {isLoading && !hasExpenses ? (
-        <SkeletonRows count={3} rowClassName="h-16" />
+        <SkeletonRows count={3} rowClassName="h-28" />
       ) : !hasExpenses ? (
-        <section className="nido-card">
-          <EmptyState
-            icon={CalendarClock}
-            title={`Aún no hay gastos en ${formatPeriodLabel(period).toLowerCase()}`}
-            description={
-              summary.previousMonthCount > 0
-                ? `En ${formatPeriodLabel(stepPeriod(period, -1)).toLowerCase()} hubo ${pluralize(summary.previousMonthCount, 'gasto')}. Puedes copiarlos desde Gastos y las cuotas avanzan solas.`
-                : 'Agrega los gastos del mes en Gastos para ver aquí el resumen.'
-            }
-            actions={
-              <Link
-                to="/gastos"
-                className="inline-flex min-h-11 items-center rounded-full bg-pine-900 px-5 text-sm font-bold text-pine-ink hover:bg-pine-800 sm:min-h-10"
-              >
-                Ir a Gastos
-              </Link>
-            }
-          />
-        </section>
+        <>
+          {error ? null : <BalanceBand summary={summary} />}
+          <section className="nido-card">
+            <EmptyState
+              icon={CalendarClock}
+              title={`Aún no hay gastos en ${formatPeriodLabel(period).toLowerCase()}`}
+              description={
+                summary.previousMonthCount > 0
+                  ? `En ${formatPeriodLabel(stepPeriod(period, -1)).toLowerCase()} hubo ${pluralize(summary.previousMonthCount, 'gasto')}. Puedes copiarlos desde Gastos y las cuotas avanzan solas.`
+                  : 'Agrega los gastos del mes en Gastos para ver aquí el resumen.'
+              }
+              actions={
+                <Link
+                  to="/gastos"
+                  className="inline-flex min-h-11 items-center rounded-md bg-pine-900 px-5 text-sm font-bold text-pine-ink hover:bg-pine-800 sm:min-h-10"
+                >
+                  Ir a Gastos
+                </Link>
+              }
+            />
+          </section>
+        </>
       ) : (
         <>
-          <PendingSummary period={period} expenses={expenses} summary={summary} />
-
-          <div className="grid grid-cols-1 gap-10 border-t border-stone-border pt-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+          <BalanceBand summary={summary} />
+          <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
+            <div className="grid gap-4 md:gap-6">
+              <PendingSummary period={period} expenses={expenses} summary={summary} />
+              <DebtSection expenses={expenses} />
+            </div>
             <CategorySection summary={summary} />
-            <DebtSection expenses={expenses} />
           </div>
         </>
       )}

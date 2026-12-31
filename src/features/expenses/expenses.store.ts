@@ -85,7 +85,8 @@ function initialState(): Pick<
     period: getCurrentPeriod(),
     expenses: [],
     summary: EMPTY_SUMMARY,
-    isLoading: false,
+    // Both pages fetch on mount; starting as loading avoids a flash of $0 or "no expenses".
+    isLoading: true,
     error: null,
   };
 }

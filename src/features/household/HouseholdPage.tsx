@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Users } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { YouBadge } from '../../shared/ui/Badge';
 import { Button } from '../../shared/ui/Button';
 import { PageHeader } from '../../shared/ui/PageHeader';
@@ -22,18 +22,10 @@ export function HouseholdPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Mi Nido"
-        description="Configura los sueldos mensuales del hogar e invita a tu pareja a gestionar las mismas cuentas."
-      />
+      <PageHeader title="Mi Nido" />
 
-      {/* Household Salaries Configuration */}
       <section className="nido-card p-6">
-        <h2 className="text-lg font-semibold text-stone-ink">Sueldos mensuales del hogar</h2>
-        <p className="mt-1 text-sm text-stone-muted">
-          Esta suma se usa en el Resumen mensual para calcular tu saldo disponible después de gastos
-          y cuotas.
-        </p>
+        <h2 className="text-lg font-semibold text-stone-ink">Sueldos mensuales</h2>
         <div className="mt-5">
           <HouseholdIncomesForm
             members={members}
@@ -51,7 +43,7 @@ export function HouseholdPage() {
             {household?.name ?? 'Hogar compartido'}
           </h2>
           <p className="mt-1.5 text-sm text-stone-muted">
-            Comparte este código con tu pareja para que se una al mismo Nido al crear su cuenta.
+            Tu pareja usa este código al crear su cuenta.
           </p>
 
           <div className="mt-5 flex items-center justify-between gap-3 rounded-lg border border-pine-900/20 bg-pine-50 px-4 py-3.5">
@@ -76,12 +68,7 @@ export function HouseholdPage() {
 
         {/* Members List */}
         <section className="nido-card p-6">
-          <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-pine-900" aria-hidden="true" />
-            <h2 className="text-lg font-semibold text-stone-ink">
-              Integrantes ({members.length})
-            </h2>
-          </div>
+          <h2 className="text-lg font-semibold text-stone-ink">Integrantes</h2>
 
           <ul className="mt-4 divide-y divide-stone-subtle">
             {members.map((member) => (

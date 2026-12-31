@@ -36,7 +36,7 @@ export function AuthBrandPanel() {
         </ul>
       </div>
 
-      <p className="text-sm text-stone-muted">Un solo registro para todo el hogar.</p>
+      <span aria-hidden="true" />
     </section>
   );
 }

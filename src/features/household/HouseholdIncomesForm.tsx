@@ -72,32 +72,27 @@ export function HouseholdIncomesForm({
       {error ? <Alert tone="error">{error}</Alert> : null}
       {savedNotice ? (
         <Alert tone="success" onDismiss={() => setSavedNotice(false)}>
-          Sueldos mensuales guardados correctamente.
+          Sueldos guardados.
         </Alert>
       ) : null}
 
-      <div className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         {members.map((member, index) => {
           const formatted = values[member.id] ?? '';
           const inputId = `income-${member.id}`;
 
           return (
-            <div
-              key={member.id}
-              className="rounded-lg border border-stone-border bg-stone-ground/60 p-4 transition-colors focus-within:border-pine-300 focus-within:bg-stone-surface"
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div key={member.id}>
+              <div className="flex min-h-6 items-center">
                 <label htmlFor={inputId} className="text-sm font-semibold text-stone-ink">
                   {member.name}
                   {member.id === currentUserId ? <YouBadge /> : null}
                 </label>
-                <span className="text-xs text-stone-muted">{member.email}</span>
               </div>
 
               <div className="mt-2.5">
                 <MoneyInput
                   id={inputId}
-                  autoFocus={index === 0}
                   enterKeyHint={index === members.length - 1 ? 'done' : 'next'}
                   value={formatted}
                   onChange={(e) => {

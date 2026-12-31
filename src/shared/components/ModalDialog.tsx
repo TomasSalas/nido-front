@@ -113,7 +113,7 @@ export function ModalDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Cerrar ventana"
-          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-muted transition-colors hover:bg-stone-subtle hover:text-stone-ink"
+          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-stone-muted transition-colors hover:bg-stone-subtle hover:text-stone-ink"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

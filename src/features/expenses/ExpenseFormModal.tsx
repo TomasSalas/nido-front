@@ -164,9 +164,10 @@ interface ExpenseFormModalProps {
   period: Period;
   editingExpense: Expense | null;
   onClose: () => void;
+  onDelete: (expense: Expense) => void;
 }
 
-export function ExpenseFormModal({ open, period, editingExpense, onClose }: ExpenseFormModalProps) {
+export function ExpenseFormModal({ open, period, editingExpense, onClose, onDelete }: ExpenseFormModalProps) {
   const createExpense = useExpensesStore((s) => s.createExpense);
   const updateExpense = useExpensesStore((s) => s.updateExpense);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -215,8 +216,7 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose }: Expe
     <ModalDialog
       open={open}
       onClose={onClose}
-      title={editingExpense ? 'Editar gasto' : `Nuevo gasto — ${formatPeriodLabel(period)}`}
-      description="Registra gastos fijos, compras puntuales o créditos con cuotas avanzadas."
+      title={editingExpense ? 'Editar gasto' : `Nuevo gasto en ${formatPeriodLabel(period).toLowerCase()}`}
     >
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {submitError ? <Alert tone="error">{submitError}</Alert> : null}
@@ -264,7 +264,7 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose }: Expe
         <div className="rounded-lg border border-stone-border bg-stone-ground/70 p-4">
           <Toggle
             {...form.register('isInstallment')}
-            label="Es una deuda o compra en cuotas (ej. 3/48)"
+            label="Es en cuotas"
           />
 
           {isInstallment ? (
@@ -369,6 +369,15 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose }: Expe
         </Field>
 
         <div className="flex items-center justify-end gap-3 border-t border-stone-subtle pt-4">
+          {editingExpense ? (
+            <Button
+              variant="ghost"
+              className="-ml-3 mr-auto px-3 text-crimson-700 hover:bg-crimson-100 hover:text-crimson-700"
+              onClick={() => onDelete(editingExpense)}
+            >
+              Eliminar
+            </Button>
+          ) : null}
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>

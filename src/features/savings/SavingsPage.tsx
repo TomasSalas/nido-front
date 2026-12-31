@@ -56,7 +56,7 @@ function EntryRow({ entry, onDelete }: { entry: SavingsEntry; onDelete: (entry: 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{entry.label ?? typeLabel}</p>
         <p className="text-xs text-stone-muted">
-          {formatPeriodLabel(entry)} · {origin}
+          {formatPeriodLabel(entry)}, {origin.toLowerCase()}
         </p>
       </div>
       <span className={cn('tabular-nums shrink-0 text-sm font-bold', entry.deltaClp > 0 && 'text-moss-700')}>
@@ -67,7 +67,7 @@ function EntryRow({ entry, onDelete }: { entry: SavingsEntry; onDelete: (entry: 
           type="button"
           onClick={() => onDelete(entry)}
           aria-label={`Eliminar ${entry.label ?? typeLabel}`}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-muted transition-colors hover:bg-crimson-100 hover:text-crimson-700"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-stone-muted transition-colors hover:bg-crimson-100 hover:text-crimson-700"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -227,7 +227,7 @@ export function SavingsPage() {
                 Cancelar
               </Button>
               <Button variant="danger" disabled={isDeleting} onClick={() => void confirmDelete()}>
-                {isDeleting ? 'Eliminando...' : 'Sí, eliminar'}
+                {isDeleting ? 'Eliminando...' : 'Eliminar movimiento'}
               </Button>
             </div>
           </div>

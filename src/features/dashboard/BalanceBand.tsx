@@ -1,4 +1,3 @@
-import { PiggyBank } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import type { MonthlySummary } from '../../shared/types/domain';
@@ -40,11 +39,8 @@ function Headline({ summary }: { summary: MonthlySummary }) {
       >
         {formatClp(Math.abs(summary.availableClp))}
       </p>
-      <p className="mt-2 max-w-lg text-sm leading-relaxed text-stone-muted">
+      <p className="mt-3 text-sm text-stone-muted">
         de {formatClp(summary.householdIncomeClp)} que entran este mes.{' '}
-        {isOverspent
-          ? 'Los gastos superan los ingresos del hogar.'
-          : `Ya está comprometido el ${Math.round(percentOf(summary.totalClp - summary.fromSavingsClp, summary.householdIncomeClp))}%.`}{' '}
         <Link to="/hogar" className="whitespace-nowrap font-semibold text-accent-500 underline decoration-accent-200 decoration-2 underline-offset-4 hover:decoration-accent-500">
           Editar sueldos
         </Link>
@@ -63,31 +59,14 @@ function Segment({ share, className }: { share: number; className: string }) {
   );
 }
 
-function LegendItem({
-  swatch,
-  label,
-  value,
-  strong = false,
-}: {
-  /** Color key for the bar below. Omit for amounts that are not part of the bar. */
-  swatch?: string;
-  label: ReactNode;
-  value: number;
-  strong?: boolean;
-}) {
+function LegendItem({ swatch, label, value }: { swatch?: string; label: ReactNode; value: number }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 lg:flex-row lg:items-baseline lg:justify-between lg:gap-8 lg:border-b lg:border-stone-border lg:py-2 lg:last:border-b-0">
+    <div>
       <dt className="flex items-center gap-2 text-sm text-stone-muted">
-        {swatch ? (
-          <span className={cn('h-3 w-3 shrink-0 rounded-[3px]', swatch)} aria-hidden="true" />
-        ) : (
-          <PiggyBank className="-mx-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        )}
+        {swatch ? <span className={cn('h-2.5 w-2.5 shrink-0 rounded-[2px]', swatch)} aria-hidden="true" /> : null}
         {label}
       </dt>
-      <dd className={cn('tabular-nums text-lg', strong ? 'font-extrabold' : 'font-bold')}>
-        {formatClp(value)}
-      </dd>
+      <dd className="tabular-nums mt-0.5 text-base font-bold sm:text-lg">{formatClp(value)}</dd>
     </div>
   );
 }
@@ -102,40 +81,33 @@ export function BalanceBand({ summary }: { summary: MonthlySummary }) {
   const free = Math.max(0, summary.availableClp);
 
   return (
-    // Mobile: headline, bar, legend. Desktop: headline beside legend, bar spanning below.
-    <section aria-label="Balance del mes" className="grid gap-x-16 gap-y-6 lg:grid-cols-[1fr_18rem] lg:items-end">
-      <div className="lg:col-start-1 lg:row-start-1">
-        <Headline summary={summary} />
-      </div>
-        <dl
-          className={cn(
-            'grid gap-4 lg:col-start-2 lg:row-start-1 lg:grid-cols-1 lg:gap-0 max-lg:row-start-3',
-            summary.fromSavingsClp > 0 ? 'grid-cols-2' : 'grid-cols-3',
-          )}
-        >
-          <LegendItem swatch="bg-moss-700" label="Pagado" value={paidClp} />
-          <LegendItem swatch="bg-amber-500" label="Por pagar" value={pendingClp} strong />
-          <LegendItem swatch="bg-stone-surface ring-1 ring-stone-border ring-inset" label="Libre" value={free} />
-          {summary.fromSavingsClp > 0 ? (
-            <LegendItem
-              label={
-                <Link to="/ahorros" className="underline decoration-stone-border decoration-2 underline-offset-4 hover:decoration-stone-ink">
-                  Con ahorros
-                </Link>
-              }
-              value={summary.fromSavingsClp}
-            />
-          ) : null}
-        </dl>
+    <section aria-label="Balance del mes">
+      <Headline summary={summary} />
 
       <div
-        className="flex h-3 w-full overflow-hidden lg:col-span-2 lg:mt-2 max-lg:row-start-2 rounded-[4px] bg-stone-surface ring-1 ring-stone-border ring-inset"
+        className="mt-6 flex h-4 w-full overflow-hidden rounded-[4px] bg-stone-surface ring-1 ring-stone-border ring-inset"
         role="img"
         aria-label={`Pagado ${formatClp(paidClp)}, por pagar ${formatClp(pendingClp)}, libre ${formatClp(free)}`}
       >
         <Segment share={paidShare} className="bg-moss-700" />
         <Segment share={pendingShare} className="bg-amber-500 [animation-delay:120ms]" />
       </div>
+
+      {/* The empty part of the bar is the headline figure, so it needs no entry here. */}
+      <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-4 sm:gap-x-12">
+        <LegendItem swatch="bg-moss-700" label="Pagado" value={paidClp} />
+        <LegendItem swatch="bg-amber-500" label="Por pagar" value={pendingClp} />
+        {summary.fromSavingsClp > 0 ? (
+          <LegendItem
+            label={
+              <Link to="/ahorros" className="underline decoration-stone-border decoration-2 underline-offset-4 hover:decoration-stone-ink">
+                Con ahorros
+              </Link>
+            }
+            value={summary.fromSavingsClp}
+          />
+        ) : null}
+      </dl>
     </section>
   );
 }

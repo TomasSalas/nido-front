@@ -45,7 +45,7 @@ export function DeleteExpenseDialog({ expense, onClose }: DeleteExpenseDialogPro
       onClose={handleClose}
       lightDismiss
       title="Eliminar gasto"
-      description="Esta acción quita el gasto únicamente del mes seleccionado."
+      description="Se quita solo de este mes."
     >
       {expense ? (
         <div className="space-y-5">
@@ -64,7 +64,7 @@ export function DeleteExpenseDialog({ expense, onClose }: DeleteExpenseDialogPro
               Cancelar
             </Button>
             <Button variant="danger" disabled={isDeleting} onClick={() => void handleConfirm()}>
-              {isDeleting ? 'Eliminando...' : 'Sí, eliminar'}
+              {isDeleting ? 'Eliminando...' : 'Eliminar gasto'}
             </Button>
           </div>
         </div>

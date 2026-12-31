@@ -28,11 +28,22 @@ cuotas for every debt. Calm, legible, no decoration that does not carry informat
 - **Monthly statement:** the dashboard opens with "Quedan libres $X de $Y que entran
   este mes" and one allocation bar (paid / to pay / free).
 
+## Restraint
+- Say each thing once: an amount, status or bar appears in one place per screen.
+- Badges mark exceptions ("Con ahorros"), never the normal state. Paid is the filled check circle.
+- No helper text that repeats the title or the label. Buttons name their action.
+- One border level: no bordered box inside a card.
+- Dialogs never stack: close one before opening the next.
+
 ## Layout & structure
+- Summary: free money and its bar first, then pending payments and cuotas beside the categories (two columns from 48rem).
+  Charts are ranked bars in one color per chart.
+- Ledger: the whole row opens the expense; deleting lives in that form. On narrow screens each
+  expense is one compact row, not a card.
 - Top bar on paper (wordmark, text tabs with an ink underline); a floating rounded tab bar at the bottom on phones and tablets (touch), where the top bar
   scrolls away with the page. The tab bar shrinks slightly on scroll down and grows back on scroll up.
 - Left-aligned content, `max-w-6xl`.
-- Radius by hierarchy: sheets `0.875rem`, inner boxes and inputs `0.5rem`, buttons and chips fully round.
+- Radius by hierarchy: sheets `0.875rem`, inner boxes and inputs `0.5rem`, buttons, filters and the search field `rounded-md` (`0.375rem`). Only the floating tab bar, badges, toggles, the avatar and progress bars are fully round.
 - No floating card shadows; sheets are separated from paper by a hairline. Only dialogs, menus and
   the floating tab bar lift.
 - One orchestrated motion: the allocation bar grows on load. Everything else responds to user action only.
