@@ -2,6 +2,7 @@
 
 /* Wide screen with a mouse. Phones and tablets, of any width, get the bottom navigation. */
 @custom-variant desktop (@media (width >= 48rem) and (pointer: fine));
+@custom-variant tablet (@media (width >= 48rem) and (pointer: coarse));
 
 @theme {
   /* One family; hierarchy comes from weight and size, not from a second face. */

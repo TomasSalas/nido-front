@@ -1,9 +1,10 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, LogOut, PiggyBank, ReceiptText, Users } from 'lucide-react';
 import { useAuthStore } from '../features/auth/auth.store';
 import { useExpensesStore } from '../features/expenses/expenses.store';
 import { Wordmark } from '../shared/ui/BrandMark';
 import { cn } from '../shared/utils/cn';
+import { useCompactOnScroll } from './useCompactOnScroll';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Resumen', icon: LayoutDashboard, end: true },
@@ -21,6 +22,39 @@ function getInitials(name: string | undefined): string {
     .join('');
 }
 
+/** Floating tab bar for touch devices. It shrinks slightly while scrolling down. */
+function BottomNav() {
+  const { pathname } = useLocation();
+  const compact = useCompactOnScroll(pathname);
+
+  return (
+    <nav
+      aria-label="Navegación móvil"
+      className={cn(
+        'fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-20 grid w-[min(calc(100vw-2rem),28rem)] origin-bottom -translate-x-1/2 grid-cols-4 gap-1 rounded-full border border-stone-border bg-stone-surface p-1.5 shadow-raised transition-[scale] duration-300 ease-out desktop:hidden',
+        compact && 'scale-90',
+      )}
+    >
+      {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          className={({ isActive }) =>
+            cn(
+              'flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors active:bg-stone-subtle',
+              isActive ? 'bg-pine-100 text-stone-ink' : 'text-stone-muted',
+            )
+          }
+        >
+          <Icon className="h-5 w-5" aria-hidden="true" />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
 export function AppShell() {
   const user = useAuthStore((s) => s.user);
   const household = useAuthStore((s) => s.household);
@@ -36,8 +70,9 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh bg-stone-ground text-stone-ink">
-      {/* Scrolls away on touch devices: iPadOS blurs content pinned under its status bar. */}
-      <header className="z-20 border-b border-stone-border bg-stone-ground pt-[env(safe-area-inset-top)] desktop:sticky desktop:top-0">
+      {/* iPadOS blurs roughly the first 40px below its status bar, so on tablets the
+          content starts lower. On touch devices the bar also scrolls away with the page. */}
+      <header className="z-20 border-b border-stone-border bg-stone-ground pt-[env(safe-area-inset-top)] tablet:pt-[max(2.5rem,env(safe-area-inset-top))] desktop:sticky desktop:top-0">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
           <div className="flex items-center gap-10">
             <NavLink to="/" aria-label="Ir al resumen">
@@ -92,27 +127,7 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      <nav
-        aria-label="Navegación móvil"
-        className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border border-stone-border bg-stone-surface p-1.5 shadow-raised desktop:hidden"
-      >
-        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              cn(
-                'flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors active:bg-stone-subtle',
-                isActive ? 'bg-pine-100 text-stone-ink' : 'text-stone-muted',
-              )
-            }
-          >
-            <Icon className="h-5 w-5" aria-hidden="true" />
-            <span>{label}</span>
-          </NavLink>
-        ))}
-      </nav>
+      <BottomNav />
     </div>
   );
 }

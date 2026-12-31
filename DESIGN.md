@@ -30,7 +30,7 @@ cuotas for every debt. Calm, legible, no decoration that does not carry informat
 
 ## Layout & structure
 - Top bar on paper (wordmark, text tabs with an ink underline); a floating rounded tab bar at the bottom on phones and tablets (touch), where the top bar
-  scrolls away with the page.
+  scrolls away with the page. The tab bar shrinks slightly on scroll down and grows back on scroll up.
 - Left-aligned content, `max-w-6xl`.
 - Radius by hierarchy: sheets `0.875rem`, inner boxes and inputs `0.5rem`, buttons and chips fully round.
 - No floating card shadows; sheets are separated from paper by a hairline. Only dialogs, menus and
