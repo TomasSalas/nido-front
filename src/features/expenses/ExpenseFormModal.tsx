@@ -34,10 +34,10 @@ const expenseFormSchema = z
     currentInstallment: z.string().trim().optional(),
     totalInstallments: z.string().trim().optional(),
     dueDay: z.string().trim().optional(),
-    clientNumber: z.string().trim().max(60, 'Máximo 60 caracteres.').optional(),
+    clientNumber: z.string().trim().optional(),
     isPaid: z.boolean(),
     fromSavings: z.boolean(),
-    notes: z.string().trim().max(500).optional(),
+    notes: z.string().trim().max(500, 'Máximo 500 caracteres.').optional(),
   })
   .superRefine((data, ctx) => {
     if (data.dueDay) {
@@ -49,6 +49,15 @@ const expenseFormSchema = z
           message: 'El día debe estar entre 1 y 31.',
         });
       }
+    }
+
+    // Hidden and discarded for installments, so its limit only applies otherwise.
+    if (!data.isInstallment && (data.clientNumber ?? '').length > 60) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['clientNumber'],
+        message: 'Máximo 60 caracteres.',
+      });
     }
 
     if (!data.isInstallment) return;
@@ -360,9 +369,10 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose, onDele
           </div>
         </div>
 
-        <Field id="expense-notes" label="Notas (opcional)">
+        <Field id="expense-notes" label="Notas (opcional)" error={errors.notes?.message}>
           <Textarea
             id="expense-notes"
+            {...invalidProps('expense-notes', errors.notes?.message)}
             {...form.register('notes')}
             placeholder="Ej. Cargo automático tarjeta CMR o transferencia día 5"
           />
@@ -371,8 +381,8 @@ export function ExpenseFormModal({ open, period, editingExpense, onClose, onDele
         <div className="flex items-center justify-end gap-3 border-t border-stone-subtle pt-4">
           {editingExpense ? (
             <Button
-              variant="ghost"
-              className="-ml-3 mr-auto px-3 text-crimson-700 hover:bg-crimson-100 hover:text-crimson-700"
+              variant="ghost-danger"
+              className="-ml-5 mr-auto"
               onClick={() => onDelete(editingExpense)}
             >
               Eliminar

@@ -65,9 +65,16 @@ export function Select<T extends string>({
       if (event.target instanceof Node && listRef.current?.contains(event.target)) return;
       setOpen(false);
     };
+    // Safari does not focus a clicked button, so blur alone would leave the list open.
+    const closeFromOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && wrapperRef.current?.contains(event.target)) return;
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', closeFromOutside);
     window.addEventListener('scroll', close, true);
     window.addEventListener('resize', close);
     return () => {
+      document.removeEventListener('pointerdown', closeFromOutside);
       window.removeEventListener('scroll', close, true);
       window.removeEventListener('resize', close);
     };
@@ -138,7 +145,11 @@ export function Select<T extends string>({
         aria-expanded={open}
         aria-controls={listboxId}
         aria-activedescendant={open ? optionId(activeIndex) : undefined}
-        onClick={() => (open ? setOpen(false) : openList())}
+        onClick={(event) => {
+          event.currentTarget.focus();
+          if (open) setOpen(false);
+          else openList();
+        }}
         onKeyDown={handleKeyDown}
         onBlur={() => {
           setOpen(false);
@@ -162,7 +173,7 @@ export function Select<T extends string>({
           popover="manual"
           // Keep focus on the trigger, including when the scrollbar is dragged.
           onMouseDown={(event) => event.preventDefault()}
-          className="fixed inset-auto m-0 max-h-64 overflow-y-auto rounded-lg border border-stone-border bg-stone-surface p-1 text-stone-ink shadow-raised"
+          className="nido-glass fixed inset-auto m-0 max-h-64 overflow-y-auto rounded-2xl p-1.5 text-stone-ink"
         >
           {options.map((option, index) => {
             const isSelected = index === selectedIndex;
@@ -175,9 +186,9 @@ export function Select<T extends string>({
                 onClick={() => choose(index)}
                 onMouseEnter={() => setActiveIndex(index)}
                 className={cn(
-                  'flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-md px-3 text-sm',
+                  'flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-[0.625rem] px-3 text-sm',
                   isSelected && 'font-semibold',
-                  index === activeIndex && 'bg-pine-100',
+                  index === activeIndex && 'bg-stone-ink/10',
                 )}
               >
                 <span className="truncate">{option.label}</span>

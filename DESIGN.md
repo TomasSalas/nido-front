@@ -35,13 +35,20 @@ cuotas for every debt. Calm, legible, no decoration that does not carry informat
 - One border level: no bordered box inside a card.
 - Dialogs never stack: close one before opening the next.
 
+## Apple style (trial, started in the ledger)
+- Glass (`.nido-glass`, `.nido-glass-ink`) only on what floats: tab bar, menus, the add button. Content stays solid.
+- System font (San Francisco on Apple devices); Schibsted Grotesk only for the wordmark.
+- White grouped surfaces without outline, `1.25rem` corners; buttons and inputs `0.75rem`.
+- Phones: dialogs are bottom sheets that close by dragging the header. `SegmentedControl` for filters.
+- No glass at the top of the page: iPadOS blurs that area.
+
 ## Layout & structure
 - Summary: free money and its bar first, then pending payments and cuotas beside the categories (two columns from 48rem).
   Charts are ranked bars in one color per chart.
 - Ledger: the whole row opens the expense; deleting lives in that form. On narrow screens each
   expense is one compact row, not a card.
-- Top bar on paper (wordmark, text tabs with an ink underline); a floating rounded tab bar at the bottom on phones and tablets (touch), where the top bar
-  scrolls away with the page. The tab bar shrinks slightly on scroll down and grows back on scroll up.
+- Top bar on paper (wordmark, text tabs with an ink underline); a floating rounded tab bar at the bottom on phones and tablets (touch). The top bar
+  stays fixed and opaque on every device. The tab bar shrinks slightly on scroll down and grows back on scroll up.
 - Left-aligned content, `max-w-6xl`.
 - Radius by hierarchy: sheets `0.875rem`, inner boxes and inputs `0.5rem`, buttons, filters and the search field `rounded-md` (`0.375rem`). Only the floating tab bar, badges, toggles, the avatar and progress bars are fully round.
 - No floating card shadows; sheets are separated from paper by a hairline. Only dialogs, menus and

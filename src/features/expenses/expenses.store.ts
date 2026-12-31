@@ -95,7 +95,8 @@ export const useExpensesStore = create<ExpensesState>((set, get) => ({
   ...initialState(),
 
   setPeriod(period) {
-    set({ period });
+    // Drop the old month at once: its expenses must never show, or be edited, under the new name.
+    set({ period, expenses: [], summary: EMPTY_SUMMARY });
     void get().fetchPeriod(period);
   },
 
@@ -182,11 +183,11 @@ export const useExpensesStore = create<ExpensesState>((set, get) => ({
         ),
       }));
     } catch (err) {
-      set({
-        expenses: prevExpenses,
-        summary: prevSummary,
-        error: getErrorMessage(err, 'No pudimos actualizar el estado del gasto.'),
-      });
+      const error = getErrorMessage(err, 'No pudimos actualizar el estado del gasto.');
+      // If the user moved to another month meanwhile, there is nothing to roll back here.
+      const { year, month } = get().period;
+      const isSameMonth = year === expense.year && month === expense.month;
+      set(isSameMonth ? { expenses: prevExpenses, summary: prevSummary, error } : { error });
     }
   },
 

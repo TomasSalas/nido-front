@@ -7,8 +7,8 @@ import { Alert } from '../../shared/ui/Alert';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Input } from '../../shared/ui/Input';
+import { SegmentedControl } from '../../shared/ui/SegmentedControl';
 import { SkeletonRows } from '../../shared/ui/Skeleton';
-import { cn } from '../../shared/utils/cn';
 import { pluralize } from '../../shared/utils/expense';
 import { formatPeriodLabel } from '../../shared/utils/format';
 import { CopyPreviousMonthModal } from './CopyPreviousMonthModal';
@@ -81,8 +81,8 @@ export function ExpensesPage() {
   const isMonthEmpty = expenses.length === 0;
 
   return (
-    <div className="space-y-6">
-      {/* Phone: month, then search beside "new", then filters. Wider: month and actions, then search and filters. */}
+    <div className="space-y-6 max-sm:pb-16">
+      {/* Phone: month, search, filters. Wider: month and actions, then search and filters. */}
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:flex-wrap sm:gap-x-2.5 sm:gap-y-5">
         <div className="col-span-2 sm:mr-auto">
           <MonthNavigator period={period} onNavigate={navigateMonth} onSelectPeriod={setPeriod} />
@@ -99,7 +99,7 @@ export function ExpensesPage() {
           </Button>
         ) : null}
 
-        <search className="sm:order-2 sm:min-w-0 sm:max-w-xs sm:flex-1">
+        <search className="col-span-2 sm:order-2 sm:min-w-0 sm:max-w-xs sm:flex-1">
           <label htmlFor="expense-search" className="sr-only">
             Buscar gasto por nombre, categoría o N° de cliente
           </label>
@@ -113,46 +113,34 @@ export function ExpensesPage() {
             autoCorrect="off"
             spellCheck={false}
             placeholder="Buscar gasto"
-            className="min-h-11 rounded-md text-sm sm:min-h-10 [&::-webkit-search-cancel-button]:hidden"
+            className="min-h-11 border-transparent text-sm sm:min-h-10 [&::-webkit-search-cancel-button]:hidden"
           />
         </search>
 
-        <Button onClick={() => openForm(null)} className="px-4">
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Nuevo gasto
-        </Button>
+        <div className="hidden desktop:block">
+          <Button onClick={() => openForm(null)}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Nuevo gasto
+          </Button>
+        </div>
 
         {/* Starts the second row on wide screens. */}
         <span className="hidden sm:order-1 sm:block sm:basis-full sm:-mb-5" aria-hidden="true" />
 
-        <div
-          role="group"
-          aria-label="Filtrar gastos"
-          className="col-span-2 grid grid-cols-4 divide-x divide-stone-border overflow-hidden rounded-md border border-stone-border bg-stone-surface sm:order-3 sm:ml-auto sm:flex"
-        >
-          {FILTER_OPTIONS.map((option) => {
-            const isActive = filter === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() =>
-                  setSearchParams(option.param ? { estado: option.param } : {}, { replace: true })
-                }
-                className={cn(
-                  'flex min-h-12 flex-col items-center justify-center text-xs font-semibold transition-colors focus-visible:-outline-offset-2 sm:min-h-[2.375rem] sm:flex-row sm:gap-1.5 sm:px-3.5 sm:text-[13px]',
-                  isActive ? 'bg-stone-ink text-pine-ink' : 'text-stone-ink hover:bg-stone-subtle',
-                )}
-              >
-                {option.label}
-                <span className={cn('tabular-nums font-medium', isActive ? 'text-pine-200' : 'text-stone-muted')}>
-                  {countForFilter(option.id, expenses.length, summary)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          label="Filtrar gastos"
+          className="col-span-2 sm:order-3 sm:ml-auto"
+          value={filter}
+          options={FILTER_OPTIONS.map(({ id, label }) => ({
+            value: id,
+            label,
+            count: countForFilter(id, expenses.length, summary),
+          }))}
+          onChange={(next) => {
+            const param = FILTER_OPTIONS.find((option) => option.id === next)?.param;
+            setSearchParams(param ? { estado: param } : {}, { replace: true });
+          }}
+        />
       </header>
 
       {statusMessage ? (
@@ -163,7 +151,7 @@ export function ExpensesPage() {
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       <section className="nido-card overflow-hidden">
-        {isLoading && isMonthEmpty ? (
+        {error && isMonthEmpty ? null : isLoading && isMonthEmpty ? (
           <SkeletonRows className="p-6" />
         ) : visibleExpenses.length === 0 ? (
           <EmptyState
@@ -186,6 +174,16 @@ export function ExpensesPage() {
           />
         )}
       </section>
+
+      {/* Touch devices: the main action floats within thumb reach, above the tab bar. */}
+      <button
+        type="button"
+        onClick={() => openForm(null)}
+        aria-label="Nuevo gasto"
+        className="nido-glass-ink fixed right-4 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] z-20 flex h-14 w-14 items-center justify-center rounded-full text-pine-ink transition-[scale] duration-150 active:scale-95 sm:right-6 sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] desktop:hidden"
+      >
+        <Plus className="h-6 w-6" aria-hidden="true" />
+      </button>
 
       <ExpenseFormModal
         open={formOpen}

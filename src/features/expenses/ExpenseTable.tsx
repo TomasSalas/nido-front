@@ -134,7 +134,7 @@ export function ExpenseTable({
         <caption id="expenses-table-caption" className="sr-only">
           Listado de gastos de {formatPeriodLabel(period)}
         </caption>
-        <thead className="bg-stone-ground text-xs font-semibold text-stone-muted">
+        <thead className="bg-stone-surface text-xs font-semibold text-stone-muted">
           <tr>
             <th scope="col" className="px-5 py-3">
               Gasto
@@ -163,7 +163,7 @@ export function ExpenseTable({
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={5} className="border-t border-stone-border bg-stone-ground/80 px-4 py-3 @min-[720px]:px-5 @min-[720px]:py-4">
+            <td colSpan={5} className="border-t border-stone-border px-4 py-3 @min-[720px]:px-5 @min-[720px]:py-4">
               {/* Narrow: a receipt that adds up line by line. Wide: figures in a row, total under the amounts. */}
               <dl className="flex flex-col gap-2 @min-[720px]:flex-row @min-[720px]:items-end @min-[720px]:gap-10 @min-[720px]:pr-9">
                 <TotalFigure label="Pagado" value={totals.paid} swatch="bg-moss-700" />

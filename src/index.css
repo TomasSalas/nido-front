@@ -6,8 +6,9 @@
 
 @theme {
   /* One family; hierarchy comes from weight and size, not from a second face. */
-  --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-brand: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
 
   /* "Libreta de cuotas": cool notebook paper + green-black ink */
   --color-pine-950: #0e1611;
@@ -115,7 +116,7 @@
   .nido-input {
     min-height: 3rem;
     width: 100%;
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
     border: 1px solid var(--color-stone-border);
     background-color: var(--color-stone-surface);
     padding-inline: 0.875rem;
@@ -156,26 +157,51 @@
     padding-inline-end: 2.25rem;
   }
 
-  /* A sheet of paper laid on the notebook: white, a hairline, no floating shadow */
+  /* Glass is only for what floats over content: tab bar, menus, the add button. */
+  .nido-glass {
+    border: 1px solid rgb(255 255 255 / 0.7);
+    background-color: rgb(255 255 255 / 0.68);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    box-shadow:
+      0 0 0 0.5px rgb(22 33 27 / 0.1),
+      0 12px 32px -8px rgb(22 33 27 / 0.28),
+      inset 0 1px 0 rgb(255 255 255 / 0.8);
+  }
+
+  .nido-glass-ink {
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background-color: rgb(22 33 27 / 0.82);
+    -webkit-backdrop-filter: blur(16px) saturate(1.8);
+    backdrop-filter: blur(16px) saturate(1.8);
+    box-shadow:
+      0 12px 28px -8px rgb(22 33 27 / 0.5),
+      inset 0 1px 0 rgb(255 255 255 / 0.2);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .nido-glass {
+      background-color: var(--color-stone-surface);
+    }
+
+    .nido-glass-ink {
+      background-color: var(--color-pine-900);
+    }
+  }
+
+  /* Grouped surface, as in iOS Settings: white on the ground, no outline. */
   .nido-card {
-    border-radius: 0.875rem;
-    border: 1px solid var(--color-stone-border);
+    border-radius: 1.25rem;
     background-color: var(--color-stone-surface);
   }
-}
-
-/* Schibsted's tabular figures give "." a full digit width ("$1 . 089"), so CLP
-   amounts use proportional lining figures instead. */
-.tabular-nums {
-  font-variant-numeric: lining-nums proportional-nums;
 }
 
 /* Native modal <dialog> */
 dialog.nido-dialog {
   margin: auto;
   padding: 0;
-  border: 1px solid var(--color-stone-border);
-  border-radius: 0.875rem;
+  border: none;
+  border-radius: 1.5rem;
   background-color: var(--color-stone-surface);
   color: var(--color-stone-ink);
   box-shadow: var(--shadow-raised);
@@ -210,9 +236,40 @@ dialog.nido-dialog:modal {
 }
 
 dialog.nido-dialog::backdrop {
-  background-color: rgb(14 22 17 / 0.45);
+  background-color: rgb(14 22 17 / 0.3);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+/* Phones: the dialog is a sheet that rises from the bottom edge. */
+@media (width < 40rem) {
+  dialog.nido-dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 92dvh;
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    opacity: 1;
+    transform: translateY(100%);
+    transition:
+      transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      overlay 320ms allow-discrete,
+      display 320ms allow-discrete;
+  }
+
+  dialog.nido-dialog[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    dialog.nido-dialog[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
 }
 
 /* Responsive table */
@@ -272,6 +329,20 @@ dialog.nido-dialog::backdrop {
 
   .nido-table tbody :is(th, td) {
     padding: 0;
+  }
+
+  /* Hairline starts at the text, as in iOS lists. */
+  .nido-table tbody tr {
+    position: relative;
+    border: none;
+  }
+
+  .nido-table tbody tr + tr::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 3.25rem;
+    height: 1px;
+    background-color: var(--color-stone-subtle);
   }
 
   .nido-table tbody :is(.nido-cell-category, .nido-cell-installment) {

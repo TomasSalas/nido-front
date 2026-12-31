@@ -8,7 +8,7 @@ interface ToggleProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'
 /** On/off switch, adapted from the react-component library. */
 export function Toggle({ label, ...props }: ToggleProps) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-3 text-sm font-semibold text-stone-ink has-disabled:cursor-not-allowed has-disabled:opacity-50">
+    <label className="relative inline-flex cursor-pointer items-center gap-3 text-sm font-semibold text-stone-ink has-disabled:cursor-not-allowed has-disabled:opacity-50">
       <input type="checkbox" role="switch" className="peer sr-only" {...props} />
       <span
         aria-hidden="true"

@@ -49,7 +49,7 @@ export function PendingSummary({ period, expenses, summary }: PendingSummaryProp
 
       <Link
         to={allPaid ? '/gastos' : '/gastos?estado=pendientes'}
-        className="mt-4 flex min-h-11 items-center justify-center rounded-md bg-pine-900 px-5 text-sm font-bold text-pine-ink transition-colors hover:bg-pine-800 sm:min-h-10"
+        className="mt-4 flex min-h-11 items-center justify-center rounded-xl bg-pine-900 px-5 text-sm font-bold text-pine-ink transition-colors hover:bg-pine-800 sm:min-h-10"
       >
         {allPaid ? 'Ver gastos' : `Ver ${pluralize(summary.pendingCount, 'pendiente')}`}
       </Link>

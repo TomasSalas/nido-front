@@ -28,7 +28,7 @@ export function MonthNavigator({ period, onNavigate, onSelectPeriod }: MonthNavi
       <div
         role="group"
         aria-label="Cambiar de mes"
-        className="flex shrink-0 divide-x divide-stone-border overflow-hidden rounded-md border border-stone-border bg-stone-surface"
+        className="flex shrink-0 divide-x divide-stone-border overflow-hidden rounded-xl bg-stone-surface"
       >
         <button type="button" onClick={() => onNavigate(-1)} aria-label="Mes anterior" className={STEP_BUTTON_CLASS}>
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />

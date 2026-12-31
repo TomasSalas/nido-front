@@ -44,9 +44,9 @@ export function DashboardPage() {
 
       {isLoading && !hasExpenses ? (
         <SkeletonRows count={3} rowClassName="h-28" />
-      ) : !hasExpenses ? (
+      ) : error && !hasExpenses ? null : !hasExpenses ? (
         <>
-          {error ? null : <BalanceBand summary={summary} />}
+          <BalanceBand summary={summary} />
           <section className="nido-card">
             <EmptyState
               icon={CalendarClock}
@@ -59,7 +59,7 @@ export function DashboardPage() {
               actions={
                 <Link
                   to="/gastos"
-                  className="inline-flex min-h-11 items-center rounded-md bg-pine-900 px-5 text-sm font-bold text-pine-ink hover:bg-pine-800 sm:min-h-10"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-pine-900 px-5 text-sm font-bold text-pine-ink hover:bg-pine-800 sm:min-h-10"
                 >
                   Ir a Gastos
                 </Link>

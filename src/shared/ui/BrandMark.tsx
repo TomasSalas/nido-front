@@ -16,7 +16,7 @@ const SIZE_CLASSES = {
 export function Wordmark({ size = 'md', className }: WordmarkProps) {
   return (
     <span
-      className={cn('inline-flex items-baseline font-black leading-none tracking-[-0.06em]', SIZE_CLASSES[size], className)}
+      className={cn('inline-flex items-baseline font-brand font-black leading-none tracking-[-0.06em]', SIZE_CLASSES[size], className)}
       aria-label="Nido"
       role="img"
     >

@@ -1,6 +1,9 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
+/** How far the sheet must be dragged down, in px, to close. */
+const DISMISS_DISTANCE = 100;
+
 interface ModalDialogProps {
   open: boolean;
   title: string;
@@ -86,6 +89,23 @@ export function ModalDialog({
     };
   }, [lightDismiss]);
 
+  // Phones show the dialog as a bottom sheet: dragging its header down closes it.
+  const dragStart = useRef<number | null>(null);
+
+  function handleDragMove(e: React.PointerEvent) {
+    if (dragStart.current === null || !dialogRef.current) return;
+    dialogRef.current.style.translate = `0 ${Math.max(0, e.clientY - dragStart.current)}px`;
+  }
+
+  function handleDragEnd(e: React.PointerEvent) {
+    const dialog = dialogRef.current;
+    if (dragStart.current === null || !dialog) return;
+    const distance = e.clientY - dragStart.current;
+    dragStart.current = null;
+    dialog.style.translate = '';
+    if (e.type === 'pointerup' && distance > DISMISS_DISTANCE) dialog.close();
+  }
+
   const closedByProps = {
     closedby: lightDismiss ? 'any' : 'closerequest',
   } as Record<string, string>;
@@ -98,7 +118,19 @@ export function ModalDialog({
       aria-describedby={description ? descId : undefined}
       {...closedByProps}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-stone-subtle px-6 pb-4 pt-5">
+      <div
+        className="relative flex items-start justify-between gap-4 border-b border-stone-subtle px-6 pb-4 pt-5 max-sm:touch-none max-sm:pt-7"
+        onPointerDown={(e) => {
+          const onButton = e.target instanceof Element && e.target.closest('button');
+          if (onButton || !window.matchMedia('(width < 40rem)').matches) return;
+          dragStart.current = e.clientY;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={handleDragMove}
+        onPointerUp={handleDragEnd}
+        onPointerCancel={handleDragEnd}
+      >
+        <span className="absolute left-1/2 top-2.5 h-1 w-9 -translate-x-1/2 rounded-full bg-stone-ink/20 sm:hidden" aria-hidden="true" />
         <div>
           <h1 id={titleId} className="text-xl font-semibold text-stone-ink">
             {title}
@@ -113,7 +145,7 @@ export function ModalDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Cerrar ventana"
-          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-stone-muted transition-colors hover:bg-stone-subtle hover:text-stone-ink"
+          className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-ink/6 text-stone-muted transition-colors hover:bg-stone-subtle hover:text-stone-ink"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
