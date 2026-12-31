@@ -185,6 +185,16 @@ export function ExpenseTable({
                 <span className="tabular-nums text-amber-700">
                   Pendiente: {formatClp(totals.pending)}
                 </span>
+                {totals.savingsPaid > 0 ? (
+                  <span className="tabular-nums text-stone-ink">
+                    Descontado de ahorros: -{formatClp(totals.savingsPaid)}
+                  </span>
+                ) : null}
+                {totals.savingsPending > 0 ? (
+                  <span className="tabular-nums">
+                    Por descontar de ahorros: {formatClp(totals.savingsPending)}
+                  </span>
+                ) : null}
               </div>
             </td>
             <td className="tabular-nums px-4 py-3.5 text-right text-base font-bold text-stone-ink">

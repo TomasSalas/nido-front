@@ -46,6 +46,9 @@ function CountFigure({
 export function PendingSummary({ period, expenses, summary }: PendingSummaryProps) {
   const upcoming = nextDue(expenses);
   const allPaid = summary.pendingCount === 0;
+  // Amounts are salary only; what savings pay is stated below. Counts include every expense.
+  const paidClp = summary.paidClp - summary.fromSavingsPaidClp;
+  const totalClp = summary.totalClp - summary.fromSavingsClp;
   const paidShare = summary.totalCount > 0 ? (summary.paidCount / summary.totalCount) * 100 : 0;
 
   return (
@@ -70,10 +73,16 @@ export function PendingSummary({ period, expenses, summary }: PendingSummaryProp
       </div>
 
       <dl className="mt-5 grid grid-cols-3 gap-4">
-        <CountFigure label="Pagaste" count={summary.paidCount} amount={summary.paidClp} swatch="bg-moss-700" />
-        <CountFigure label="Faltan" count={summary.pendingCount} amount={summary.pendingClp} swatch="bg-amber-500" />
-        <CountFigure label="Total" count={summary.totalCount} amount={summary.totalClp} />
+        <CountFigure label="Pagaste" count={summary.paidCount} amount={paidClp} swatch="bg-moss-700" />
+        <CountFigure label="Faltan" count={summary.pendingCount} amount={totalClp - paidClp} swatch="bg-amber-500" />
+        <CountFigure label="Total" count={summary.totalCount} amount={totalClp} />
       </dl>
+      {summary.fromSavingsClp > 0 ? (
+        <p className="tabular-nums mt-3 text-sm text-stone-muted">
+          Montos del sueldo. Con ahorros: {formatClp(summary.fromSavingsPaidClp)} descontados de{' '}
+          {formatClp(summary.fromSavingsClp)}.
+        </p>
+      ) : null}
 
       <div
         className="mt-4 flex h-2 gap-[2px] overflow-hidden rounded-full bg-stone-subtle"

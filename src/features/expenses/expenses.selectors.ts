@@ -35,14 +35,20 @@ export function selectVisibleExpenses(
     .sort(byName);
 }
 
+/** Totals paid from salary, with what savings pay kept apart. */
 export function sumByStatus(expenses: Expense[]) {
   return expenses.reduce(
     (totals, expense) => {
+      if (expense.paidFrom === 'ahorros') {
+        if (expense.isPaid) totals.savingsPaid += expense.amountClp;
+        else totals.savingsPending += expense.amountClp;
+        return totals;
+      }
       totals.total += expense.amountClp;
       if (expense.isPaid) totals.paid += expense.amountClp;
       else totals.pending += expense.amountClp;
       return totals;
     },
-    { total: 0, paid: 0, pending: 0 },
+    { total: 0, paid: 0, pending: 0, savingsPaid: 0, savingsPending: 0 },
   );
 }
