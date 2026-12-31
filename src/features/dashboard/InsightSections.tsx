@@ -22,13 +22,14 @@ export function SectionTitle({ title, aside }: { title: string; aside?: ReactNod
 const SLICE_COLORS = ['#2f8a62', '#c99312', '#a84a78', '#3d78b8', '#d0654f'];
 const OTHER_COLOR = '#b9c1ba';
 
-/** Where the money goes: the top five categories plus "Otras" in a donut. */
+/** Where the salary goes (what savings pay is left out): the top five categories plus "Otras" in a donut. */
 export function CategorySection({ summary }: { summary: MonthlySummary }) {
+  const totalClp = summary.totalClp - summary.fromSavingsClp;
   const top = summary.byCategory.slice(0, SLICE_COLORS.length);
   const rest = summary.byCategory.slice(SLICE_COLORS.length);
   const restTotal = rest.reduce((sum, item) => sum + item.totalClp, 0);
   const share = (value: number) =>
-    summary.totalClp > 0 ? `${Math.round((value / summary.totalClp) * 100)}%` : '0%';
+    totalClp > 0 ? `${Math.round((value / totalClp) * 100)}%` : '0%';
 
   const slices: DonutSlice[] = top.map((item, index) => ({
     key: item.category,
@@ -59,7 +60,7 @@ export function CategorySection({ summary }: { summary: MonthlySummary }) {
           center={
             <>
               <span className="tabular-nums text-xl font-extrabold tracking-[-0.03em]">
-                {formatClp(summary.totalClp)}
+                {formatClp(totalClp)}
               </span>
               <span className="mt-0.5 text-xs text-stone-muted">en gastos del mes</span>
             </>

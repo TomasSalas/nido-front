@@ -1,4 +1,6 @@
+import { PiggyBank } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import type { MonthlySummary } from '../../shared/types/domain';
 import { cn } from '../../shared/utils/cn';
 import { formatClp } from '../../shared/utils/format';
@@ -47,15 +49,6 @@ function Headline({ summary }: { summary: MonthlySummary }) {
           Editar sueldos
         </Link>
       </p>
-      {summary.fromSavingsClp > 0 ? (
-        <p className="mt-1 text-sm text-stone-muted">
-          Aparte, {formatClp(summary.fromSavingsClp)} se pagan con los{' '}
-          <Link to="/ahorros" className="font-semibold text-accent-500 underline decoration-accent-200 decoration-2 underline-offset-4 hover:decoration-accent-500">
-            ahorros
-          </Link>
-          .
-        </p>
-      ) : null}
     </>
   );
 }
@@ -76,15 +69,20 @@ function LegendItem({
   value,
   strong = false,
 }: {
-  swatch: string;
-  label: string;
+  /** Color key for the bar below. Omit for amounts that are not part of the bar. */
+  swatch?: string;
+  label: ReactNode;
   value: number;
   strong?: boolean;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1 lg:flex-row lg:items-baseline lg:justify-between lg:gap-8 lg:border-b lg:border-stone-border lg:py-2 lg:last:border-b-0">
       <dt className="flex items-center gap-2 text-sm text-stone-muted">
-        <span className={cn('h-3 w-3 shrink-0 rounded-[3px]', swatch)} aria-hidden="true" />
+        {swatch ? (
+          <span className={cn('h-3 w-3 shrink-0 rounded-[3px]', swatch)} aria-hidden="true" />
+        ) : (
+          <PiggyBank className="-mx-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        )}
         {label}
       </dt>
       <dd className={cn('tabular-nums text-lg', strong ? 'font-extrabold' : 'font-bold')}>
@@ -109,10 +107,25 @@ export function BalanceBand({ summary }: { summary: MonthlySummary }) {
       <div className="lg:col-start-1 lg:row-start-1">
         <Headline summary={summary} />
       </div>
-        <dl className="grid grid-cols-3 gap-4 lg:col-start-2 lg:row-start-1 lg:grid-cols-1 lg:gap-0 max-lg:row-start-3">
+        <dl
+          className={cn(
+            'grid gap-4 lg:col-start-2 lg:row-start-1 lg:grid-cols-1 lg:gap-0 max-lg:row-start-3',
+            summary.fromSavingsClp > 0 ? 'grid-cols-2' : 'grid-cols-3',
+          )}
+        >
           <LegendItem swatch="bg-moss-700" label="Pagado" value={paidClp} />
           <LegendItem swatch="bg-amber-500" label="Por pagar" value={pendingClp} strong />
           <LegendItem swatch="bg-stone-surface ring-1 ring-stone-border ring-inset" label="Libre" value={free} />
+          {summary.fromSavingsClp > 0 ? (
+            <LegendItem
+              label={
+                <Link to="/ahorros" className="underline decoration-stone-border decoration-2 underline-offset-4 hover:decoration-stone-ink">
+                  Con ahorros
+                </Link>
+              }
+              value={summary.fromSavingsClp}
+            />
+          ) : null}
         </dl>
 
       <div
