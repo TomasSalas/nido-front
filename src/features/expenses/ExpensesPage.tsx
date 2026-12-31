@@ -8,7 +8,7 @@ import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { Input } from '../../shared/ui/Input';
 import { SegmentedControl } from '../../shared/ui/SegmentedControl';
-import { SkeletonRows } from '../../shared/ui/Skeleton';
+import { LedgerSkeleton } from '../../shared/ui/PageSkeletons';
 import { pluralize } from '../../shared/utils/expense';
 import { formatPeriodLabel } from '../../shared/utils/format';
 import { CopyPreviousMonthModal } from './CopyPreviousMonthModal';
@@ -134,7 +134,7 @@ export function ExpensesPage() {
           options={FILTER_OPTIONS.map(({ id, label }) => ({
             value: id,
             label,
-            count: countForFilter(id, expenses.length, summary),
+            count: isLoading && isMonthEmpty ? null : countForFilter(id, expenses.length, summary),
           }))}
           onChange={(next) => {
             const param = FILTER_OPTIONS.find((option) => option.id === next)?.param;
@@ -152,7 +152,7 @@ export function ExpensesPage() {
 
       <section className="nido-card overflow-hidden">
         {error && isMonthEmpty ? null : isLoading && isMonthEmpty ? (
-          <SkeletonRows className="p-6" />
+          <LedgerSkeleton />
         ) : visibleExpenses.length === 0 ? (
           <EmptyState
             icon={isMonthEmpty ? ReceiptText : SearchX}

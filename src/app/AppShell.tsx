@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, LogOut, PiggyBank, ReceiptText, Users } from 'lucide-react';
 import { useAuthStore } from '../features/auth/auth.store';
@@ -55,7 +56,8 @@ function BottomNav() {
   );
 }
 
-export function AppShell() {
+/** App frame. Renders `children` when given (loading), otherwise the current route. */
+export function AppShell({ children }: { children?: ReactNode }) {
   const user = useAuthStore((s) => s.user);
   const household = useAuthStore((s) => s.household);
   const logout = useAuthStore((s) => s.logout);
@@ -108,7 +110,7 @@ export function AppShell() {
               className="flex h-9 w-9 items-center justify-center rounded-full bg-pine-900 text-xs font-bold text-pine-ink"
               aria-hidden="true"
             >
-              {getInitials(user?.name)}
+              {user ? getInitials(user.name) : null}
             </span>
             <button
               type="button"
@@ -124,7 +126,7 @@ export function AppShell() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-9 desktop:pb-14">
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
 
       <BottomNav />

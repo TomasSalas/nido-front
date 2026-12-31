@@ -6,7 +6,7 @@ import { Alert } from '../../shared/ui/Alert';
 import { Button } from '../../shared/ui/Button';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { PageHeader } from '../../shared/ui/PageHeader';
-import { SkeletonRows } from '../../shared/ui/Skeleton';
+import { SavingsSkeleton } from '../../shared/ui/PageSkeletons';
 import { cn } from '../../shared/utils/cn';
 import { getErrorMessage } from '../../shared/utils/errors';
 import { formatClp, formatPeriodLabel } from '../../shared/utils/format';
@@ -132,7 +132,7 @@ export function SavingsPage() {
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {!overview ? (
-        error ? null : <SkeletonRows count={3} rowClassName="h-16" />
+        error ? null : <SavingsSkeleton />
       ) : entries.length === 0 ? (
         <section className="nido-card">
           <EmptyState

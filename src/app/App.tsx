@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './AppShell';
 import { useAuthStore } from '../features/auth/auth.store';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -9,7 +9,7 @@ import { HouseholdPage } from '../features/household/HouseholdPage';
 import { InitialSetupPage } from '../features/household/InitialSetupPage';
 import { SavingsPage } from '../features/savings/SavingsPage';
 import type { Household } from '../shared/types/domain';
-import { Wordmark } from '../shared/ui/BrandMark';
+import { BootSkeleton } from '../shared/ui/PageSkeletons';
 
 const SETUP_PATH = '/configuracion-inicial';
 
@@ -17,14 +17,14 @@ function needsInitialSetup(household: Household | null): boolean {
   return Boolean(household && !household.incomesConfigured);
 }
 
-function FullScreenLoader() {
+/** Shows the app frame at once while the session is restored, so nothing jumps afterwards. */
+function BootScreen() {
+  const { pathname } = useLocation();
+  if (pathname === SETUP_PATH) return <div className="min-h-dvh bg-stone-ground" />;
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-stone-ground">
-      <div className="animate-pulse">
-        <Wordmark size="lg" />
-      </div>
-      <p className="text-sm font-medium text-stone-muted">Cargando tu Nido...</p>
-    </div>
+    <AppShell>
+      <BootSkeleton pathname={pathname} />
+    </AppShell>
   );
 }
 
@@ -40,7 +40,7 @@ function ProtectedRoute({
   const household = useAuthStore((s) => s.household);
   const isHydrating = useAuthStore((s) => s.isHydrating);
 
-  if (isHydrating) return <FullScreenLoader />;
+  if (isHydrating) return <BootScreen />;
   if (!token || !user) return <Navigate to="/login" replace />;
   if (requireConfigured && needsInitialSetup(household)) {
     return <Navigate to={SETUP_PATH} replace />;

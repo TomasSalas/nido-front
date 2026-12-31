@@ -10,6 +10,7 @@ ARG VITE_API_URL=https://nido-backend-1091430106802.southamerica-west1.run.app
 ENV VITE_API_URL=$VITE_API_URL
 
 COPY index.html vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json .env.production ./
+COPY public ./public
 COPY src ./src
 RUN pnpm build
 

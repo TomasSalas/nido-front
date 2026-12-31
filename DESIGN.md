@@ -42,6 +42,11 @@ cuotas for every debt. Calm, legible, no decoration that does not carry informat
 - Phones: dialogs are bottom sheets that close by dragging the header. `SegmentedControl` for filters.
 - No glass at the top of the page: iPadOS blurs that area.
 
+## Loading and icon
+- Skeletons (`PageSkeletons.tsx`) copy the real layout: update them with the page. They appear after 150ms.
+- The app frame shows at once while the session is restored; there is no separate splash.
+- App icon: the wordmark's egg in its nest. `public/favicon.svg` is the source of every PNG.
+
 ## Layout & structure
 - Summary: free money and its bar first, then pending payments and cuotas beside the categories (two columns from 48rem).
   Charts are ranked bars in one color per chart.

@@ -3,7 +3,8 @@ import { cn } from '../utils/cn';
 interface SegmentedControlProps<T extends string> {
   label: string;
   value: T;
-  options: { value: T; label: string; count?: number }[];
+  /** `null` keeps the space of a count that is still loading. */
+  options: { value: T; label: string; count?: number | null }[];
   onChange: (value: T) => void;
   className?: string;
 }
@@ -41,7 +42,7 @@ export function SegmentedControl<T extends string>({
             >
               {option.label}
               {option.count !== undefined ? (
-                <span className="tabular-nums font-normal text-stone-muted">{option.count}</span>
+                <span className="tabular-nums font-normal text-stone-muted">{option.count ?? '\u00a0'}</span>
               ) : null}
             </button>
           );

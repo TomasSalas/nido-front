@@ -60,6 +60,18 @@
   }
 }
 
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes skeleton-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
 @layer base {
   html {
     background-color: var(--color-stone-ground);
@@ -187,6 +199,18 @@
     .nido-glass-ink {
       background-color: var(--color-pine-900);
     }
+  }
+
+  /* Waits before showing, then breathes. Its space is reserved from the start. */
+  .nido-skeleton {
+    animation:
+      skeleton-in 200ms ease-out 150ms both,
+      skeleton-breathe 1.6s ease-in-out 350ms infinite;
+  }
+
+  /* One breath per page, not one per nested block. */
+  .nido-skeleton .nido-skeleton {
+    animation: none;
   }
 
   /* Grouped surface, as in iOS Settings: white on the ground, no outline. */

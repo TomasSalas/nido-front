@@ -5,7 +5,7 @@ import { MonthNavigator } from '../../shared/components/MonthNavigator';
 import { Alert } from '../../shared/ui/Alert';
 import { EmptyState } from '../../shared/ui/EmptyState';
 import { PageHeader } from '../../shared/ui/PageHeader';
-import { SkeletonRows } from '../../shared/ui/Skeleton';
+import { SummarySkeleton } from '../../shared/ui/PageSkeletons';
 import { pluralize } from '../../shared/utils/expense';
 import { formatPeriodLabel, stepPeriod } from '../../shared/utils/format';
 import { useExpensesStore } from '../expenses/expenses.store';
@@ -43,7 +43,7 @@ export function DashboardPage() {
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {isLoading && !hasExpenses ? (
-        <SkeletonRows count={3} rowClassName="h-28" />
+        <SummarySkeleton />
       ) : error && !hasExpenses ? null : !hasExpenses ? (
         <>
           <BalanceBand summary={summary} />
